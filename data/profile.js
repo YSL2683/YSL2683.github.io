@@ -18,7 +18,7 @@ window.SITE_DATA = {
     affiliation:
       "Mechanical Design Robot Engineering, Seoul National University of Science and Technology (SeoulTech)",
     location: "Seoul, South Korea",
-    avatar: "assets/avatar-placeholder.svg",
+    avatar: "assets/avatar.jpg",
     avatarAlt: "Portrait of Yunseong Lee",
     bio: `I research <strong>embodied AI</strong>, <strong>efficient multimodal learning</strong>, and <strong>human-centered interactive systems</strong>. My work focuses on building reliable models that perceive, reason, and act smoothly in the physical world.`,
     email: "dbstjd55@seoultech.ac.kr",
