@@ -1,57 +1,27 @@
-# Design System — Apple Design Skill Reference
+# Design System — Apple iOS 26 Liquid Glass
 
-This template applies Apple Human Interface Guidelines (HIG), Liquid Glass material hierarchy, and the editorial aesthetic of `machinelearning.apple.com` and `apple.com` to a zero-build static researcher webpage.
+This site applies Apple's latest **iOS 26 Liquid Glass** optical design language to a calm, high-contrast academic researcher webpage.
 
-## 1. Visual Hierarchy & Surfaces
+## 1. Layered Optical Architecture
 
-Two-layer model separating calm, high-contrast content surfaces from floating translucent controls:
+1. **Ambient Atmospheric Canvas (`.ambient-canvas`)**: Three slowly drifting, softly blurred luminous orbs (cool pearl / sky-ice in Light Mode; midnight sapphire / slate-indigo in Dark Mode) sit behind content so translucent glass panels visibly refract depth as you scroll.
+2. **Liquid Glass Surface System (`.glass-surface`)**: Semi-translucent panels (`backdrop-filter: blur(26px) saturate(195%)`) with:
+   - Masked **Fresnel specular rim** (`::before`) whose highlight intensifies near the pointer.
+   - Interior **optical caustic glow** (`::after`) tracking cursor position (`--mx`, `--my`).
+   - Dual inset crown/base highlights (`inset 0 1px 0.75px` and `inset 0 -1px 1px`).
+3. **Floating Navigation Capsule (`.site-header`)**: Pill-shaped floating glass bar with an **elastic sliding Liquid Lens** (`.nav-lens`) that glides smoothly to hovered links and settles onto the active scroll-spy section.
+4. **Tinted Blue Liquid Glass CTA**: Primary action (`Copy Email`) uses translucent luminous Apple Blue with specular crown sheen.
 
-| Token | Light Mode | Dark Mode | Purpose |
-| :--- | :--- | :--- | :--- |
-| `--bg-canvas` | `#F5F5F7` | `#000000` | Grouped page ground |
-| `--bg-surface` | `#FFFFFF` | `#1C1C1E` | Solid editorial cards & rows |
-| `--bg-surface-secondary` | `#FBFBFD` | `#141416` | Subtle inset bands / alternating sections |
-| `--hairline` | `rgba(0, 0, 0, 0.08)` | `rgba(255, 255, 255, 0.12)` | 1px structural dividers |
-| `--text-primary` | `#1D1D1F` | `#F5F5F7` | Headlines & body |
-| `--text-secondary` | `#6E6E73` | `#98989D` | Metadata, dates, descriptions |
-| `--accent` | `#0071E3` | `#2997FF` | Deliberate links & primary actions only |
+## 2. Interactive Optical Physics (`scripts/app.js`)
 
-## 2. Liquid Glass Material System
+- **Pointer Specular Caustic & Rim Tracking**: Live `--mx` / `--my` CSS custom property updates on `.glass-surface` cards and avatar bezel.
+- **Restrained 3D Micro-Tilt**: Subtle optical tilt (±1.4°–3.2°) with damped spring return on pointer leave.
+- **Magnetic Pill Pull**: Primary pills and icon buttons gently respond toward the cursor within a tiny radius.
+- **Tactile Liquid Ripple**: Radial translucent ripple emitted from the exact press coordinate with bouncy spring rebound.
+- **Floating Back-to-Top Glass Pill**: Displays live scroll progress on an SVG ring once scrolled down.
 
-Applied exclusively to chrome and floating control surfaces (sticky navigation bar, segmented control highlight, mobile drawer, BibTeX modal dialog, toast pill):
+## 3. Accessibility Overrides
 
-- Light: `rgba(255, 255, 255, 0.72)` with `backdrop-filter: saturate(180%) blur(20px)` and `1px solid rgba(255, 255, 255, 0.55)` inner sheen.
-- Dark: `rgba(28, 28, 30, 0.72)` with `backdrop-filter: saturate(180%) blur(24px)` and `1px solid rgba(255, 255, 255, 0.12)`.
-- Content cards stay solid opaque for maximum academic reading legibility.
-
-## 3. Optical Typography Scale
-
-Font stack supports English and Korean seamlessly with Apple system fonts:
-
-```css
--apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "Helvetica Neue", Helvetica, Arial, sans-serif
-```
-
-| Role | Size / Line Height | Tracking | Weight |
-| :--- | :--- | :--- | :--- |
-| Display / Hero Name | `clamp(2.5rem, 5vw, 3.5rem)` / `1.06` | `-0.03em` | `700` |
-| Section Title | `clamp(1.75rem, 3vw, 2.25rem)` / `1.12` | `-0.025em` | `600` |
-| Card Title / Paper Title | `1.0625rem` / `1.38` | `-0.012em` | `600` |
-| Body | `1.0625rem` / `1.6` | `-0.008em` | `400` |
-| Metadata / Caption | `0.8125rem` / `1.45` | `0em` | `400–500` |
-| Overline / Eyebrow | `0.75rem` / `1.2` | `+0.06em` | `600` |
-
-## 4. Motion & Spring Curves
-
-No linear transitions on interactive UI. Controls use damped spring-inspired cubic-bezier curves:
-
-- `--ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1)` — pointer feedback, segmented thumb, card disclosures.
-- `--ease-spring-spatial: cubic-bezier(0.16, 1, 0.3, 1)` — modal sheets, section reveals, drawer open/close.
-- Immediate press feedback (`transform: scale(0.98)`) on interactive pills and buttons.
-
-## 5. Accessibility & System Overrides
-
-- `@media (prefers-reduced-transparency: reduce)`: switches all Liquid Glass chrome to solid opaque surfaces with crisp hairline borders.
-- `@media (prefers-reduced-motion: reduce)`: disables scroll-reveal transitions and spring transforms.
-- Keyboard accessible: focus-visible rings in `--accent`, `Escape` closes BibTeX modal and mobile menu, proper ARIA labels on segmented tabs and dialogs.
-- Theme switcher supports `System`, `Light`, and `Dark` persisted in `localStorage`.
+- `@media (prefers-reduced-transparency: reduce)`: switches all Liquid Glass chrome to solid opaque surfaces and hides ambient orbs.
+- `@media (prefers-reduced-motion: reduce)`: disables ambient drift, 3D tilt, ripples, and magnetic transforms.
+- High-contrast ink maintained in both Light (`#111114`) and Dark (`#f5f6fa`) modes.

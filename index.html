@@ -14,8 +14,8 @@
       content="Personal academic webpage of Yunseong Lee (M.S. Student in Mechanical Design Robot Engineering at SeoulTech)."
     />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef1f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#05060a" media="(prefers-color-scheme: dark)" />
 
     <!-- Apply saved theme immediately to avoid flash -->
     <script>
@@ -35,45 +35,55 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <!-- Sticky Liquid Glass Navigation -->
-    <header class="site-header" role="banner">
-      <div class="container nav-inner">
-        <a class="nav-brand" id="nav-brand" href="#about">Yunseong Lee</a>
+    <!-- Ambient Atmospheric Layer (Refracted through Liquid Glass) -->
+    <div class="ambient-canvas" aria-hidden="true">
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
+      <div class="ambient-orb orb-3"></div>
+    </div>
 
-        <nav aria-label="Primary navigation">
-          <ul class="nav-links">
-            <li><a href="#about" class="is-active">About</a></li>
-            <li><a href="#news">News</a></li>
-            <li><a href="#publications">Publications</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#education">Education</a></li>
-          </ul>
-        </nav>
+    <!-- Floating iOS 26 Liquid Glass Navigation Capsule -->
+    <div class="site-header-wrap">
+      <header class="site-header" id="site-header" role="banner">
+        <div class="nav-inner">
+          <a class="nav-brand" id="nav-brand" href="#about">Yunseong Lee</a>
 
-        <div class="nav-actions">
-          <button
-            type="button"
-            class="icon-btn"
-            id="theme-toggle"
-            aria-label="Switch color theme"
-          ></button>
-          <button
-            type="button"
-            class="icon-btn menu-toggle"
-            id="menu-toggle"
-            aria-label="Toggle menu"
-            aria-expanded="false"
-            aria-controls="mobile-nav"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-              <path d="M4 8h16M4 16h16" />
-            </svg>
-          </button>
+          <nav class="nav-track" aria-label="Primary navigation">
+            <span class="nav-lens" id="nav-lens" aria-hidden="true"></span>
+            <ul class="nav-links" id="nav-links">
+              <li><a href="#about" class="is-active">About</a></li>
+              <li><a href="#news">News</a></li>
+              <li><a href="#publications">Publications</a></li>
+              <li><a href="#projects">Projects</a></li>
+              <li><a href="#education">Education</a></li>
+            </ul>
+          </nav>
+
+          <div class="nav-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              id="theme-toggle"
+              aria-label="Switch color theme"
+            ></button>
+            <button
+              type="button"
+              class="icon-btn menu-toggle"
+              id="menu-toggle"
+              aria-label="Toggle menu"
+              aria-expanded="false"
+              aria-controls="mobile-nav"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 8h16M4 16h16" />
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </div>
 
-    <!-- Mobile Navigation Drawer -->
+    <!-- Mobile Floating Liquid Glass Drawer -->
     <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" aria-hidden="true">
       <a href="#about"><span>About</span><span aria-hidden="true">›</span></a>
       <a href="#news"><span>News</span><span aria-hidden="true">›</span></a>
@@ -97,7 +107,7 @@
               <h2 class="section-title" id="news-heading">Recent News</h2>
             </div>
           </div>
-          <div class="inset-group" id="news-list"></div>
+          <div class="inset-group glass-surface" id="news-list"></div>
         </div>
       </section>
 
@@ -138,7 +148,7 @@
               <h2 class="section-title" id="education-heading">Education</h2>
             </div>
           </div>
-          <div class="inset-group" id="education-list"></div>
+          <div class="inset-group glass-surface" id="education-list"></div>
         </div>
       </section>
     </main>
@@ -150,10 +160,27 @@
         <div class="footer-meta">
           <span id="footer-updated"></span>
           <span>·</span>
-          <span>Designed with Apple HIG &amp; Liquid Glass</span>
+          <span>Apple iOS Liquid Glass</span>
         </div>
       </div>
     </footer>
+
+    <!-- Floating Liquid Glass Back-to-Top Button with Progress Ring -->
+    <button
+      type="button"
+      class="scroll-top-btn"
+      id="scroll-top-btn"
+      aria-label="Back to top"
+      title="Back to top"
+    >
+      <svg class="scroll-progress-ring" viewBox="0 0 46 46" aria-hidden="true">
+        <circle class="ring-track" cx="23" cy="23" r="20" />
+        <circle class="ring-fill" id="scroll-ring-fill" cx="23" cy="23" r="20" />
+      </svg>
+      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5M6 11l6-6 6 6" />
+      </svg>
+    </button>
 
     <!-- Liquid Glass BibTeX Modal -->
     <div

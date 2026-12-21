@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Researcher Page Renderer & Interactions (Zero Dependencies)
-   Reads window.SITE_DATA and renders clean Apple HIG / Liquid Glass UI.
+   Researcher Page Renderer & iOS 26 Liquid Glass Physics (Zero Dependencies)
+   Reads window.SITE_DATA and drives optical speculars, elastic nav lens,
+   micro-tilt, liquid ripples, magnetic pills, and scroll-progress chrome.
    ========================================================================== */
 
 (function () {
@@ -9,8 +10,17 @@
   const DATA = window.SITE_DATA;
   if (!DATA) return;
 
+  const prefersReducedMotion = () =>
+    Boolean(
+      window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+
+  const supportsFinePointer = () =>
+    Boolean(window.matchMedia && window.matchMedia("(pointer: fine)").matches);
+
   /* ------------------------------------------------------------------------
-     Minimal Monochrome SF-Symbols-Style SVG Icons (1.5px stroke)
+     Minimal Monochrome SF-Symbols-Style SVG Icons (1.65px stroke)
      ------------------------------------------------------------------------ */
   const ICONS = {
     scholar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 9l10 6 10-6-10-6Z"/><path d="M6 11.5V16c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-4.5"/></svg>`,
@@ -29,7 +39,6 @@
     sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
     moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`,
     monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg>`,
-    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>`,
   };
 
   /* ------------------------------------------------------------------------
@@ -46,12 +55,16 @@
 
   function formatAuthors(authors) {
     const highlights = new Set(
-      (DATA.highlightAuthors || [DATA.profile.name]).map((n) => n.trim().toLowerCase())
+      (DATA.highlightAuthors || [DATA.profile.name]).map((n) =>
+        n.trim().toLowerCase()
+      )
     );
     return authors
       .map((name) => {
         const safe = escapeHtml(name);
-        return highlights.has(name.trim().toLowerCase()) ? `<strong>${safe}</strong>` : safe;
+        return highlights.has(name.trim().toLowerCase())
+          ? `<strong>${safe}</strong>`
+          : safe;
       })
       .join(", ");
   }
@@ -221,8 +234,10 @@
           </div>
         </div>
         <div class="hero-avatar-wrap">
-          <div class="hero-avatar-frame">
-            <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.avatarAlt || p.name)}" width="224" height="224">
+          <div class="hero-avatar-frame glass-surface" data-tilt="3.2">
+            <div class="hero-avatar-inner">
+              <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.avatarAlt || p.name)}" width="224" height="224">
+            </div>
           </div>
           ${p.location ? `<span class="hero-location">${ICONS.pin}<span>${escapeHtml(p.location)}</span></span>` : ""}
         </div>
@@ -281,7 +296,7 @@
     }
 
     if (all.length === 0) {
-      listEl.innerHTML = `<div class="empty-state">Publications coming soon.</div>`;
+      listEl.innerHTML = `<div class="empty-state glass-surface">Publications coming soon.</div>`;
       return;
     }
 
@@ -316,7 +331,7 @@
         }
 
         return `
-          <article class="pub-card">
+          <article class="pub-card glass-surface" data-tilt="1.4">
             <div class="pub-card-main">
               <div class="pub-thumb">
                 <img src="${escapeHtml(pub.thumbnail || "assets/paper-1.svg")}" alt="${escapeHtml(pub.title)} diagram" loading="lazy">
@@ -354,7 +369,6 @@
 
   function initPublicationControls() {
     const list = document.getElementById("pub-list");
-
     if (list) {
       list.addEventListener("click", (e) => {
         const absBtn = e.target.closest("[data-toggle-abstract]");
@@ -385,13 +399,12 @@
         }
       });
     }
-
     renderPublications();
   }
 
   /* ------------------------------------------------------------------------
      Projects Bento Grid
-     ------------------------------------------------------------------------ */
+     -------------------------------------------------------------------------- */
   function renderProjects() {
     const el = document.getElementById("projects-grid");
     if (!el) return;
@@ -409,7 +422,7 @@
           })
           .join("");
         return `
-          <article class="bento-card${proj.featured ? " is-featured" : ""}">
+          <article class="bento-card glass-surface${proj.featured ? " is-featured" : ""}" data-tilt="1.5">
             <div>
               <div class="bento-top">
                 <span class="bento-eyebrow">${escapeHtml(proj.eyebrow || "Project")}</span>
@@ -427,7 +440,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Background / CV Grouped Lists
+     Education Grouped List
      ------------------------------------------------------------------------ */
   function renderCvList(containerId, items) {
     const el = document.getElementById(containerId);
@@ -539,14 +552,168 @@
   }
 
   /* ------------------------------------------------------------------------
+     Interactive iOS 26 Liquid Glass Physics
+     1. Elastic sliding nav lens tracking hover & active section
+     2. Real-time Fresnel specular rim & caustic glow following pointer
+     3. Restrained 3D glass micro-tilt on cards & avatar bezel
+     4. Subtle magnetic pill pull
+     5. Tactile liquid ripple on press
+     6. Floating header elevation + circular scroll-progress back-to-top
+     ------------------------------------------------------------------------ */
+  let moveNavLensTo = () => {};
+
+  function initLiquidNavLens() {
+    const list = document.getElementById("nav-links");
+    const lens = document.getElementById("nav-lens");
+    if (!list || !lens) return;
+
+    const links = Array.from(list.querySelectorAll("a"));
+
+    moveNavLensTo = (target) => {
+      if (!target) return;
+      const track = lens.parentElement;
+      if (!track) return;
+      const trackRect = track.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      if (targetRect.width === 0) return;
+      const x = targetRect.left - trackRect.left;
+      lens.style.width = `${targetRect.width}px`;
+      lens.style.transform = `translateX(${x}px)`;
+      lens.classList.add("is-ready");
+    };
+
+    const getActive = () => list.querySelector("a.is-active") || links[0];
+
+    links.forEach((link) => {
+      link.addEventListener("pointerenter", () => moveNavLensTo(link));
+      link.addEventListener("focus", () => moveNavLensTo(link));
+    });
+
+    list.addEventListener("pointerleave", () => moveNavLensTo(getActive()));
+    window.addEventListener("resize", () => moveNavLensTo(getActive()));
+
+    // Measure after initial layout & webfont settle
+    requestAnimationFrame(() => moveNavLensTo(getActive()));
+    window.setTimeout(() => moveNavLensTo(getActive()), 180);
+  }
+
+  function initLiquidGlassInteractions() {
+    const reduced = prefersReducedMotion();
+    const fine = supportsFinePointer();
+
+    // Pointer specular caustic tracking + micro-tilt on .glass-surface
+    if (!reduced && fine) {
+      document.querySelectorAll(".glass-surface").forEach((el) => {
+        const tiltMax = parseFloat(el.dataset.tilt || "0");
+        let rafId = 0;
+
+        el.addEventListener("pointermove", (e) => {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            const rect = el.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            el.style.setProperty("--mx", `${(px * 100).toFixed(2)}%`);
+            el.style.setProperty("--my", `${(py * 100).toFixed(2)}%`);
+            el.style.setProperty("--glow-opacity", "1");
+
+            if (tiltMax > 0) {
+              const rx = (0.5 - py) * tiltMax * 2;
+              const ry = (px - 0.5) * tiltMax * 2;
+              el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+            }
+          });
+        });
+
+        el.addEventListener("pointerleave", () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          el.style.setProperty("--glow-opacity", "0");
+          if (tiltMax > 0) {
+            el.style.transform = "";
+          }
+        });
+      });
+
+      // Subtle magnetic pull on pills and icon buttons
+      document.querySelectorAll(".pill-btn, .icon-btn").forEach((btn) => {
+        btn.addEventListener("pointermove", (e) => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+          btn.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+        });
+        btn.addEventListener("pointerleave", () => {
+          btn.style.transform = "";
+        });
+      });
+    }
+
+    // Tactile liquid ripple on pointerdown
+    if (!reduced) {
+      document.addEventListener("pointerdown", (e) => {
+        const target = e.target.closest(
+          ".pill-btn, .icon-btn, .mini-btn, .interest-chip"
+        );
+        if (!target) return;
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 1.15;
+        const ripple = document.createElement("span");
+        ripple.className = "liquid-ripple";
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left}px`;
+        ripple.style.top = `${e.clientY - rect.top}px`;
+        target.appendChild(ripple);
+        window.setTimeout(() => ripple.remove(), 660);
+      });
+    }
+  }
+
+  function initScrollChrome() {
+    const header = document.getElementById("site-header");
+    const topBtn = document.getElementById("scroll-top-btn");
+    const ring = document.getElementById("scroll-ring-fill");
+    const circumference = 2 * Math.PI * 20; // r=20 -> 125.66
+
+    const update = () => {
+      const y = window.scrollY || document.documentElement.scrollTop;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+
+      if (header) {
+        header.classList.toggle("is-scrolled", y > 24);
+      }
+      if (topBtn) {
+        topBtn.classList.toggle("is-visible", y > 220);
+      }
+      if (ring) {
+        ring.style.strokeDashoffset = String(
+          (circumference * (1 - progress)).toFixed(2)
+        );
+      }
+    };
+
+    if (topBtn) {
+      topBtn.addEventListener("click", () => {
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+        });
+      });
+    }
+
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  }
+
+  /* ------------------------------------------------------------------------
      Scroll Reveal & Sticky Navbar Scroll-Spy
      ------------------------------------------------------------------------ */
   function initObservers() {
-    const prefersReduced =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     const reveals = document.querySelectorAll(".reveal");
-    if (prefersReduced || !("IntersectionObserver" in window)) {
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
       reveals.forEach((el) => el.classList.add("is-visible"));
     } else {
       const revealObs = new IntersectionObserver(
@@ -563,7 +730,9 @@
       reveals.forEach((el) => revealObs.observe(el));
     }
 
-    const navLinks = Array.from(document.querySelectorAll(".nav-links a[href^='#']"));
+    const navLinks = Array.from(
+      document.querySelectorAll(".nav-links a[href^='#']")
+    );
     const sections = navLinks
       .map((a) => document.querySelector(a.getAttribute("href")))
       .filter(Boolean);
@@ -575,12 +744,14 @@
             if (entry.isIntersecting) {
               const id = `#${entry.target.id}`;
               navLinks.forEach((a) => {
-                a.classList.toggle("is-active", a.getAttribute("href") === id);
+                const active = a.getAttribute("href") === id;
+                a.classList.toggle("is-active", active);
+                if (active) moveNavLensTo(a);
               });
             }
           });
         },
-        { rootMargin: "-25% 0px -60% 0px", threshold: 0 }
+        { rootMargin: "-22% 0px -58% 0px", threshold: 0 }
       );
       sections.forEach((s) => spy.observe(s));
     }
@@ -599,6 +770,9 @@
     renderCvList("education-list", DATA.education);
     initModal();
     initMobileNav();
+    initLiquidNavLens();
+    initLiquidGlassInteractions();
+    initScrollChrome();
     initObservers();
   });
 })();
