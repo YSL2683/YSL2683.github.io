@@ -523,6 +523,12 @@ button {
   border-top: 1px solid var(--hairline);
 }
 
+.inset-empty {
+  padding: var(--space-5);
+  font-size: 0.9375rem;
+  color: var(--text-tertiary);
+}
+
 .inset-date {
   font-size: 0.8125rem;
   font-weight: 500;

@@ -203,7 +203,7 @@
     el.innerHTML = `
       <div class="hero-grid">
         <div class="hero-copy">
-          ${p.eyebrow ? `<p class="hero-eyebrow"><span class="status-dot" aria-hidden="true"></span>${escapeHtml(p.eyebrow)}</p>` : ""}
+          ${p.eyebrow ? `<p class="hero-eyebrow">${escapeHtml(p.eyebrow)}</p>` : ""}
           <h1 class="hero-name">
             ${escapeHtml(p.name)}
             ${p.nameSub ? `<span class="hero-name-sub">${escapeHtml(p.nameSub)}</span>` : ""}
@@ -236,7 +236,12 @@
   function renderNews() {
     const el = document.getElementById("news-list");
     if (!el) return;
-    const rows = (DATA.news || []).map((item) => {
+    const items = DATA.news || [];
+    if (items.length === 0) {
+      el.innerHTML = `<div class="inset-empty">No recent updates yet.</div>`;
+      return;
+    }
+    const rows = items.map((item) => {
       const tagClass =
         item.tagType === "paper"
           ? "is-paper"
@@ -259,67 +264,25 @@
   }
 
   /* ------------------------------------------------------------------------
-     Publications: Segmented Filter + Search + Abstract Disclosure + BibTeX
+     Publications: List + Abstract Disclosure + BibTeX Modal
      ------------------------------------------------------------------------ */
-  const pubState = {
-    category: "all",
-    query: "",
-  };
-
-  function getCategoryLabel(cat) {
-    if (cat === "conference") return "Conference";
-    if (cat === "journal") return "Journal";
-    if (cat === "preprint") return "Preprint";
-    return "Paper";
-  }
-
   function renderPublications() {
     const listEl = document.getElementById("pub-list");
     const countEl = document.getElementById("pub-count");
     if (!listEl) return;
 
     const all = DATA.publications || [];
-    const q = pubState.query.trim().toLowerCase();
-
-    const filtered = all.filter((pub) => {
-      if (pubState.category !== "all" && pub.category !== pubState.category) {
-        return false;
-      }
-      if (!q) return true;
-      const haystack = [
-        pub.title,
-        (pub.authors || []).join(" "),
-        pub.venue,
-        pub.venueFull,
-        (pub.tags || []).join(" "),
-        String(pub.year || ""),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-
     if (countEl) {
-      countEl.textContent =
-        filtered.length === all.length
-          ? `${all.length} publications`
-          : `${filtered.length} of ${all.length}`;
+      countEl.textContent = all.length > 0 ? `${all.length} publications` : "";
     }
 
-    if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="empty-state">No publications match your current filter.</div>`;
+    if (all.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">Publications coming soon.</div>`;
       return;
     }
 
-    listEl.innerHTML = filtered
+    listEl.innerHTML = all
       .map((pub) => {
-        const badgeClass =
-          pub.category === "journal"
-            ? "badge-journal"
-            : pub.category === "preprint"
-            ? "badge-preprint"
-            : "badge-conference";
-
         const links = pub.links || {};
         const actionBtns = [];
         if (links.pdf) {
@@ -356,14 +319,14 @@
               </div>
               <div class="pub-body">
                 <div class="pub-badges">
-                  <span class="badge ${badgeClass}">${escapeHtml(pub.venue || getCategoryLabel(pub.category))}</span>
+                  ${pub.venue ? `<span class="badge badge-conference">${escapeHtml(pub.venue)}</span>` : ""}
                   ${pub.award ? `<span class="badge badge-award">${escapeHtml(pub.award)}</span>` : ""}
-                  <span class="pub-year">${escapeHtml(pub.year)}</span>
+                  ${pub.year ? `<span class="pub-year">${escapeHtml(pub.year)}</span>` : ""}
                 </div>
                 <h3 class="pub-title">${escapeHtml(pub.title)}</h3>
                 <p class="pub-authors">${formatAuthors(pub.authors || [])}</p>
                 ${pub.venueFull ? `<p class="pub-venue-line">${escapeHtml(pub.venueFull)}</p>` : ""}
-                <div class="pub-actions">${actionBtns.join("")}</div>
+                ${actionBtns.length ? `<div class="pub-actions">${actionBtns.join("")}</div>` : ""}
               </div>
             </div>
             ${
@@ -385,41 +348,8 @@
       .join("");
   }
 
-  function positionSegmentThumb() {
-    const group = document.getElementById("pub-filter");
-    const thumb = document.getElementById("segment-thumb");
-    if (!group || !thumb) return;
-    const active = group.querySelector('.segment-btn[aria-selected="true"]');
-    if (!active) return;
-    thumb.style.width = `${active.offsetWidth}px`;
-    thumb.style.transform = `translateX(${active.offsetLeft - 3}px)`;
-  }
-
   function initPublicationControls() {
-    const group = document.getElementById("pub-filter");
-    const search = document.getElementById("pub-search");
     const list = document.getElementById("pub-list");
-
-    if (group) {
-      group.addEventListener("click", (e) => {
-        const btn = e.target.closest(".segment-btn");
-        if (!btn) return;
-        group.querySelectorAll(".segment-btn").forEach((b) => {
-          b.setAttribute("aria-selected", b === btn ? "true" : "false");
-        });
-        pubState.category = btn.dataset.filter || "all";
-        positionSegmentThumb();
-        renderPublications();
-      });
-      window.addEventListener("resize", positionSegmentThumb);
-    }
-
-    if (search) {
-      search.addEventListener("input", () => {
-        pubState.query = search.value;
-        renderPublications();
-      });
-    }
 
     if (list) {
       list.addEventListener("click", (e) => {
@@ -453,7 +383,6 @@
     }
 
     renderPublications();
-    requestAnimationFrame(positionSegmentThumb);
   }
 
   /* ------------------------------------------------------------------------
@@ -512,14 +441,6 @@
       </div>
     `
       )
-      .join("");
-  }
-
-  function renderService() {
-    const el = document.getElementById("service-list");
-    if (!el) return;
-    el.innerHTML = (DATA.service || [])
-      .map((s) => `<li class="service-chip">${escapeHtml(s)}</li>`)
       .join("");
   }
 
@@ -672,9 +593,6 @@
     initPublicationControls();
     renderProjects();
     renderCvList("education-list", DATA.education);
-    renderCvList("experience-list", DATA.experience);
-    renderCvList("awards-list", DATA.awards);
-    renderService();
     initModal();
     initMobileNav();
     initObservers();
