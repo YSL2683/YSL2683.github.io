@@ -97,11 +97,15 @@ window.SITE_DATA = {
       title: "M.S. in Mechanical Design Robot Engineering",
       sub: "Seoul National University of Science and Technology (SeoulTech)",
       detail: "Advisor: Prof. Ki-In Na",
+      logo: "assets/seoultech-logo.png",
+      logoAlt: "SeoulTech emblem",
     },
     {
       period: "2020 – 2026",
       title: "B.S. in Mechanical System Design Engineering",
       sub: "Seoul National University of Science and Technology (SeoulTech)",
+      logo: "assets/seoultech-logo.png",
+      logoAlt: "SeoulTech emblem",
     },
   ],
 };

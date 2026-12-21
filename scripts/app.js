@@ -214,7 +214,7 @@
       : escapeHtml(p.affiliation || "");
 
     const emailBtn = p.email
-      ? `<button type="button" class="pill-btn is-primary" id="copy-email-btn" data-email="${escapeHtml(p.email)}">${ICONS.mail}<span>Copy Email</span></button>`
+      ? `<button type="button" class="pill-btn" id="copy-email-btn" data-email="${escapeHtml(p.email)}">${ICONS.mail}<span>Copy Email</span></button>`
       : "";
 
     el.innerHTML = `
@@ -446,18 +446,31 @@
     const el = document.getElementById(containerId);
     if (!el) return;
     el.innerHTML = (items || [])
-      .map(
-        (item) => `
+      .map((item) => {
+        const textHtml = `
+          <div class="edu-text">
+            <div class="inset-content-title">${escapeHtml(item.title)}</div>
+            ${item.sub ? `<div class="inset-content-sub">${escapeHtml(item.sub)}</div>` : ""}
+            ${item.detail ? `<div class="inset-content-detail">${escapeHtml(item.detail)}</div>` : ""}
+          </div>
+        `;
+        const contentHtml = item.logo
+          ? `<div class="edu-item-main">
+              <div class="edu-logo-badge">
+                <img src="${escapeHtml(item.logo)}" alt="${escapeHtml(item.logoAlt || "Institution logo")}" width="42" height="42">
+              </div>
+              ${textHtml}
+            </div>`
+          : textHtml;
+        return `
       <div class="inset-row">
         <div class="inset-date">${escapeHtml(item.period)}</div>
         <div class="inset-content">
-          <div class="inset-content-title">${escapeHtml(item.title)}</div>
-          ${item.sub ? `<div class="inset-content-sub">${escapeHtml(item.sub)}</div>` : ""}
-          ${item.detail ? `<div class="inset-content-detail">${escapeHtml(item.detail)}</div>` : ""}
+          ${contentHtml}
         </div>
       </div>
-    `
-      )
+    `;
+      })
       .join("");
   }
 
@@ -634,8 +647,8 @@
         });
       });
 
-      // Subtle magnetic pull on pills and icon buttons
-      document.querySelectorAll(".pill-btn, .icon-btn").forEach((btn) => {
+      // Subtle magnetic pull on header icon buttons only (hero pills stay stationary)
+      document.querySelectorAll(".icon-btn").forEach((btn) => {
         btn.addEventListener("pointermove", (e) => {
           const rect = btn.getBoundingClientRect();
           const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
