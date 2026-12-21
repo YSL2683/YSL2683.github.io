@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" role="img" aria-label="Researcher portrait placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8E8ED"/>
+      <stop offset="100%" stop-color="#D2D2D7"/>
+    </linearGradient>
+    <linearGradient id="fig" x1="200" y1="100" x2="200" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#AEAEB2"/>
+      <stop offset="100%" stop-color="#8E8E93"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <circle cx="200" cy="160" r="64" fill="url(#fig)"/>
+  <path d="M74 400c0-69.6 56.4-126 126-126s126 56.4 126 126H74z" fill="url(#fig)"/>
+  <circle cx="200" cy="200" r="199" stroke="rgba(0,0,0,0.06)" stroke-width="2"/>
+</svg>

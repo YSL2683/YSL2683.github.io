@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your Name — Researcher</title>
+    <meta
+      name="description"
+      content="Personal academic webpage template featuring publications, research projects, news, and CV."
+    />
+    <meta property="og:title" content="Your Name — Researcher" />
+    <meta
+      property="og:description"
+      content="Personal academic webpage featuring publications, projects, and curriculum vitae."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+
+    <!-- Apply saved theme immediately to avoid flash -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("researcher-theme");
+          if (t === "light" || t === "dark") {
+            document.documentElement.setAttribute("data-theme", t);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <!-- Sticky Liquid Glass Navigation -->
+    <header class="site-header" role="banner">
+      <div class="container nav-inner">
+        <a class="nav-brand" id="nav-brand" href="#about">Your Name</a>
+
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="#about" class="is-active">About</a></li>
+            <li><a href="#news">News</a></li>
+            <li><a href="#publications">Publications</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#background">CV</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle"
+            aria-label="Switch color theme"
+          ></button>
+          <button
+            type="button"
+            class="icon-btn menu-toggle"
+            id="menu-toggle"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 8h16M4 16h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" aria-hidden="true">
+      <a href="#about"><span>About</span><span aria-hidden="true">›</span></a>
+      <a href="#news"><span>News</span><span aria-hidden="true">›</span></a>
+      <a href="#publications"><span>Publications</span><span aria-hidden="true">›</span></a>
+      <a href="#projects"><span>Projects</span><span aria-hidden="true">›</span></a>
+      <a href="#background"><span>CV &amp; Service</span><span aria-hidden="true">›</span></a>
+    </nav>
+
+    <main id="main-content">
+      <!-- Hero / About -->
+      <section class="hero" id="about" aria-label="About">
+        <div class="container" id="hero-container"></div>
+      </section>
+
+      <!-- Recent News -->
+      <section class="section reveal" id="news" aria-labelledby="news-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-eyebrow">Updates</p>
+              <h2 class="section-title" id="news-heading">Recent News</h2>
+            </div>
+          </div>
+          <div class="inset-group" id="news-list"></div>
+        </div>
+      </section>
+
+      <!-- Publications -->
+      <section class="section reveal" id="publications" aria-labelledby="pub-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-eyebrow">Research</p>
+              <h2 class="section-title" id="pub-heading">Selected Publications</h2>
+            </div>
+            <span class="section-meta" id="pub-count"></span>
+          </div>
+
+          <div class="pub-toolbar">
+            <div
+              class="segmented-control"
+              id="pub-filter"
+              role="tablist"
+              aria-label="Filter publications by category"
+            >
+              <span class="segment-thumb" id="segment-thumb" aria-hidden="true"></span>
+              <button type="button" class="segment-btn" role="tab" data-filter="all" aria-selected="true">All</button>
+              <button type="button" class="segment-btn" role="tab" data-filter="conference" aria-selected="false">Conference</button>
+              <button type="button" class="segment-btn" role="tab" data-filter="journal" aria-selected="false">Journal</button>
+              <button type="button" class="segment-btn" role="tab" data-filter="preprint" aria-selected="false">Preprint</button>
+            </div>
+
+            <label class="search-wrap">
+              <span class="sr-only">Search publications</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                type="search"
+                class="search-input"
+                id="pub-search"
+                placeholder="Search title, venue, tag…"
+                autocomplete="off"
+              />
+            </label>
+          </div>
+
+          <div class="pub-list" id="pub-list"></div>
+        </div>
+      </section>
+
+      <!-- Projects / Open Source -->
+      <section class="section reveal" id="projects" aria-labelledby="projects-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-eyebrow">Open Source &amp; Systems</p>
+              <h2 class="section-title" id="projects-heading">Projects &amp; Datasets</h2>
+            </div>
+          </div>
+          <div class="bento-grid" id="projects-grid"></div>
+        </div>
+      </section>
+
+      <!-- CV & Background -->
+      <section class="section reveal" id="background" aria-labelledby="background-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-eyebrow">Curriculum Vitae</p>
+              <h2 class="section-title" id="background-heading">Background</h2>
+            </div>
+          </div>
+
+          <div class="cv-grid">
+            <div>
+              <h3 class="cv-block-title">Education</h3>
+              <div class="inset-group" id="education-list"></div>
+            </div>
+
+            <div>
+              <h3 class="cv-block-title">Experience</h3>
+              <div class="inset-group" id="experience-list"></div>
+            </div>
+
+            <div class="cv-full">
+              <h3 class="cv-block-title">Honors &amp; Awards</h3>
+              <div class="inset-group" id="awards-list"></div>
+            </div>
+
+            <div class="cv-full">
+              <h3 class="cv-block-title">Academic Service</h3>
+              <div class="inset-group">
+                <ul class="service-list" id="service-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" role="contentinfo">
+      <div class="container footer-inner">
+        <span id="footer-copy">© 2026 Your Name. All rights reserved.</span>
+        <div class="footer-meta">
+          <span id="footer-updated"></span>
+          <span>·</span>
+          <span>Designed with Apple HIG &amp; Liquid Glass</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Liquid Glass BibTeX Modal -->
+    <div
+      class="modal-backdrop"
+      id="bibtex-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-title">Cite this paper (BibTeX)</h3>
+          <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Close modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-paper-title" id="modal-paper-title"></p>
+          <pre class="bibtex-pre"><code id="bibtex-code"></code></pre>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="pill-btn" id="modal-dismiss-btn">Close</button>
+          <button type="button" class="pill-btn is-primary" id="copy-bibtex-btn">Copy BibTeX</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liquid Glass Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m5 12 5 5L20 7" />
+      </svg>
+      <span id="toast-text">Copied</span>
+    </div>
+
+    <script src="data/profile.js"></script>
+    <script src="scripts/app.js"></script>
+  </body>
+</html>

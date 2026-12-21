@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none" role="img" aria-label="Spatial control manifold diagram">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F5F7"/>
+      <stop offset="100%" stop-color="#E6ECF5"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="52%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#0071E3" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0071E3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#g1)"/>
+  <rect width="640" height="400" fill="url(#glow1)"/>
+  <!-- Subtle coordinate grid -->
+  <g stroke="#1D1D1F" stroke-opacity="0.06" stroke-width="1">
+    <path d="M80 0v400M160 0v400M240 0v400M320 0v400M400 0v400M480 0v400M560 0v400"/>
+    <path d="M0 80h640M0 160h640M0 240h640M0 320h640"/>
+  </g>
+  <!-- Smooth trajectory curves -->
+  <path d="M72 288 C 165 270, 210 112, 324 144 C 420 171, 470 250, 568 118" stroke="#0071E3" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M72 308 C 175 292, 232 146, 336 176 C 430 202, 478 268, 568 148" stroke="#0071E3" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <path d="M72 264 C 155 248, 198 88, 312 118 C 412 144, 462 222, 568 92" stroke="#1D1D1F" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Keyframe nodes -->
+  <circle cx="144" cy="252" r="5" fill="#FFFFFF" stroke="#0071E3" stroke-width="2"/>
+  <circle cx="240" cy="144" r="6" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.5"/>
+  <circle cx="324" cy="144" r="8" fill="#0071E3"/>
+  <circle cx="324" cy="144" r="15" stroke="#0071E3" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="448" cy="206" r="5.5" fill="#FFFFFF" stroke="#0071E3" stroke-width="2"/>
+  <circle cx="568" cy="118" r="6" fill="#1D1D1F"/>
+  <!-- Minimalist axis label marks -->
+  <text x="48" y="362" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#6E6E73" letter-spacing="0.06em">FIG. 01  ·  CONTINUOUS TRAJECTORY POLICY</text>
+</svg>
