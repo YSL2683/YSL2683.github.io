@@ -15,24 +15,26 @@ window.SITE_DATA = {
     eyebrow: "M.S. Student · SeoulTech",
     name: "Yunseong Lee",
     nameSub: "이윤성 · M.S. Student",
-    affiliation:
-      "Mechanical Design Robot Engineering, Seoul National University of Science and Technology (SeoulTech)",
+    affiliation: [
+      "Seoul National University of Science and Technology (SeoulTech)",
+      "Mechanical Design Robot Engineering",
+    ],
     location: "Seoul, South Korea",
     avatar: "assets/avatar.jpg",
     avatarAlt: "Portrait of Yunseong Lee",
-    bio: `I research <strong>embodied AI</strong>, <strong>efficient multimodal learning</strong>, and <strong>human-centered interactive systems</strong>. My work focuses on building reliable models that perceive, reason, and act smoothly in the physical world.`,
+    bio: `I research deploying <strong>robots in the physical world</strong>. I am interested in <strong>imitation learning</strong> and <strong>reinforcement learning</strong>, particularly in improving robot policies through reinforcement learning.`,
     email: "dbstjd55@seoultech.ac.kr",
     interests: [
       "Robotics",
-      "Autonomous Driving",
+      "Imitation Learning",
+      "Reinforcement Learning",
       "Mechanical Design",
       "Control Systems",
     ],
     // Supported icons: scholar, github, orcid, linkedin, cv, mail
     links: [
       { label: "GitHub", url: "https://github.com/YSL2683", icon: "github" },
-      { label: "LinkedIn", url: "https://linkedin.com/", icon: "linkedin" },
-      { label: "CV", url: "#education", icon: "cv", primary: false },
+      { label: "LinkedIn", url: "https://www.linkedin.com/in/윤성-이-941438434", icon: "linkedin" },
     ],
   },
 

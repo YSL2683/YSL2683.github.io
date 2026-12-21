@@ -196,6 +196,10 @@
       })
       .join("");
 
+    const affiliationHtml = Array.isArray(p.affiliation)
+      ? p.affiliation.map(escapeHtml).join("<br>")
+      : escapeHtml(p.affiliation || "");
+
     const emailBtn = p.email
       ? `<button type="button" class="pill-btn is-primary" id="copy-email-btn" data-email="${escapeHtml(p.email)}">${ICONS.mail}<span>Copy Email</span></button>`
       : "";
@@ -208,7 +212,7 @@
             ${escapeHtml(p.name)}
             ${p.nameSub ? `<span class="hero-name-sub">${escapeHtml(p.nameSub)}</span>` : ""}
           </h1>
-          ${p.affiliation ? `<p class="hero-affiliation">${escapeHtml(p.affiliation)}</p>` : ""}
+          ${affiliationHtml ? `<p class="hero-affiliation">${affiliationHtml}</p>` : ""}
           ${p.bio ? `<p class="hero-bio">${p.bio}</p>` : ""}
           ${interestItems ? `<ul class="interest-list" aria-label="Research interests">${interestItems}</ul>` : ""}
           <div class="hero-links">
