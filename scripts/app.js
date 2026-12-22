@@ -405,16 +405,55 @@
   }
 
   /* ------------------------------------------------------------------------
-     Projects Bento Grid
-     -------------------------------------------------------------------------- */
+     Projects Bento Grid (Supports rich media, role, period, highlights, modal)
+     ------------------------------------------------------------------------ */
+  function renderProjectMedia(media, title, className) {
+    if (!media || !media.src) return "";
+    if (media.type === "video") {
+      const posterAttr = media.poster
+        ? ` poster="${escapeHtml(media.poster)}"`
+        : "";
+      return `
+        <div class="${className}">
+          <video src="${escapeHtml(media.src)}"${posterAttr} autoplay muted loop playsinline aria-label="${escapeHtml(media.alt || title)}"></video>
+        </div>
+      `;
+    }
+    return `
+      <div class="${className}">
+        <img src="${escapeHtml(media.src)}" alt="${escapeHtml(media.alt || title)}" loading="lazy" />
+      </div>
+    `;
+  }
+
   function renderProjects() {
     const el = document.getElementById("projects-grid");
     if (!el) return;
-    el.innerHTML = (DATA.projects || [])
-      .map((proj) => {
+    const projects = DATA.projects || [];
+    el.innerHTML = projects
+      .map((proj, index) => {
+        const mediaHtml = renderProjectMedia(proj.media, proj.title, "bento-media");
+        const metaParts = [];
+        if (proj.period) metaParts.push(escapeHtml(proj.period));
+        if (proj.role) metaParts.push(escapeHtml(proj.role));
+        const metaHtml = metaParts.length
+          ? `<p class="bento-meta">${metaParts.join(" · ")}</p>`
+          : "";
+        const highlights = Array.isArray(proj.highlights) ? proj.highlights : [];
+        const highlightsHtml = highlights.length
+          ? `<ul class="bento-highlights">${highlights
+              .map((h) => `<li>${escapeHtml(h)}</li>`)
+              .join("")}</ul>`
+          : "";
         const tags = (proj.tags || [])
           .map((t) => `<span class="bento-tag">${escapeHtml(t)}</span>`)
           .join("");
+        const hasModalDetails = Boolean(
+          proj.details || (proj.media && proj.media.src) || highlights.length
+        );
+        const detailBtn = hasModalDetails
+          ? `<button type="button" class="bento-detail-btn" data-open-project="${index}"><span>Details</span>${ICONS.arrowUpRight}</button>`
+          : "";
         const links = (proj.links || [])
           .map((l) => {
             const ext = isExternalUrl(l.url)
@@ -423,6 +462,7 @@
             return `<a class="bento-link" href="${escapeHtml(l.url)}"${ext}><span>${escapeHtml(l.label)}</span>${ICONS.arrowUpRight}</a>`;
           })
           .join("");
+        const footerItems = `${detailBtn}${links}`;
         const repoBtn = proj.repoUrl
           ? `<a class="bento-repo-btn" href="${escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(proj.title)} GitHub repository (opens in new tab)">${ICONS.github}<span>${escapeHtml(proj.repoLabel || "GitHub")}</span><span class="ext-arrow">${ICONS.arrowUpRight}</span></a>`
           : "";
@@ -433,12 +473,39 @@
                 <span class="bento-eyebrow">${escapeHtml(proj.eyebrow || "Project")}</span>
                 ${repoBtn || (proj.metric ? `<span class="bento-metric">${escapeHtml(proj.metric)}</span>` : "")}
               </div>
+              ${mediaHtml}
               <h3 class="bento-title">${escapeHtml(proj.title)}</h3>
+              ${metaHtml}
               <p class="bento-desc">${escapeHtml(proj.description)}</p>
+              ${highlightsHtml}
               ${tags ? `<div class="bento-tags">${tags}</div>` : ""}
             </div>
-            ${links ? `<div class="bento-footer">${links}</div>` : ""}
+            ${footerItems ? `<div class="bento-footer">${footerItems}</div>` : ""}
           </article>
+        `;
+      })
+      .join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     Technical Skills Grouped List
+     ------------------------------------------------------------------------ */
+  function renderSkills() {
+    const el = document.getElementById("skills-list");
+    if (!el) return;
+    const groups = DATA.skills || [];
+    el.innerHTML = groups
+      .map((group) => {
+        const chips = (group.items || [])
+          .map((item) => `<span class="skill-chip">${escapeHtml(item)}</span>`)
+          .join("");
+        return `
+          <div class="inset-row skills-row">
+            <div class="inset-date skills-category">${escapeHtml(group.category)}</div>
+            <div class="inset-content">
+              <div class="skill-chips">${chips}</div>
+            </div>
+          </div>
         `;
       })
       .join("");
@@ -477,6 +544,117 @@
     `;
       })
       .join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     Liquid Glass Project Detail Modal
+     ------------------------------------------------------------------------ */
+  let lastProjectFocusedEl = null;
+
+  function openProjectModal(proj) {
+    const backdrop = document.getElementById("project-modal");
+    const titleEl = document.getElementById("project-modal-title");
+    const bodyEl = document.getElementById("project-modal-body");
+    const footerEl = document.getElementById("project-modal-footer");
+    const closeBtn = document.getElementById("project-modal-close");
+    if (!backdrop || !titleEl || !bodyEl || !footerEl) return;
+
+    lastProjectFocusedEl = document.activeElement;
+    titleEl.textContent = proj.title || "Project Details";
+
+    const mediaHtml = renderProjectMedia(
+      proj.media,
+      proj.title,
+      "project-modal-media"
+    );
+    const metaParts = [];
+    if (proj.period) metaParts.push(escapeHtml(proj.period));
+    if (proj.role) metaParts.push(escapeHtml(proj.role));
+    const metaHtml = metaParts.length
+      ? `<p class="project-modal-meta">${metaParts.join(" · ")}</p>`
+      : "";
+    const descHtml = proj.details || proj.description
+      ? `<p class="project-modal-desc">${escapeHtml(proj.details || proj.description)}</p>`
+      : "";
+    const highlights = Array.isArray(proj.highlights) ? proj.highlights : [];
+    const highlightsHtml = highlights.length
+      ? `<ul class="project-modal-highlights">${highlights
+          .map((h) => `<li>${escapeHtml(h)}</li>`)
+          .join("")}</ul>`
+      : "";
+    const tagsHtml = (proj.tags || []).length
+      ? `<div class="bento-tags">${proj.tags
+          .map((t) => `<span class="bento-tag">${escapeHtml(t)}</span>`)
+          .join("")}</div>`
+      : "";
+
+    bodyEl.innerHTML = `${mediaHtml}${metaHtml}${descHtml}${highlightsHtml}${tagsHtml}`;
+
+    const actionLinks = [];
+    if (proj.repoUrl) {
+      actionLinks.push(
+        `<a class="pill-btn is-primary" href="${escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.github}<span>${escapeHtml(proj.repoLabel || "GitHub")}</span></a>`
+      );
+    }
+    (proj.links || []).forEach((l) => {
+      const ext = isExternalUrl(l.url)
+        ? ` target="_blank" rel="noopener noreferrer"`
+        : "";
+      actionLinks.push(
+        `<a class="pill-btn" href="${escapeHtml(l.url)}"${ext}><span>${escapeHtml(l.label)}</span>${ICONS.arrowUpRight}</a>`
+      );
+    });
+    footerEl.innerHTML = `<button type="button" class="pill-btn" id="project-modal-dismiss">Close</button>${actionLinks.join("")}`;
+
+    const dismissBtn = document.getElementById("project-modal-dismiss");
+    if (dismissBtn) dismissBtn.addEventListener("click", closeProjectModal);
+
+    backdrop.hidden = false;
+    requestAnimationFrame(() => {
+      backdrop.classList.add("is-open");
+      if (closeBtn) closeBtn.focus();
+    });
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeProjectModal() {
+    const backdrop = document.getElementById("project-modal");
+    if (!backdrop || backdrop.hidden) return;
+    backdrop.classList.remove("is-open");
+    document.body.style.overflow = "";
+    window.setTimeout(() => {
+      if (!backdrop.classList.contains("is-open")) {
+        backdrop.hidden = true;
+      }
+    }, 240);
+    if (
+      lastProjectFocusedEl &&
+      typeof lastProjectFocusedEl.focus === "function"
+    ) {
+      lastProjectFocusedEl.focus();
+    }
+  }
+
+  function initProjectModal() {
+    const grid = document.getElementById("projects-grid");
+    const backdrop = document.getElementById("project-modal");
+    const closeBtn = document.getElementById("project-modal-close");
+
+    if (grid) {
+      grid.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-open-project]");
+        if (!trigger) return;
+        const idx = Number(trigger.dataset.openProject);
+        const proj = (DATA.projects || [])[idx];
+        if (proj) openProjectModal(proj);
+      });
+    }
+    if (backdrop) {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeProjectModal();
+      });
+    }
+    if (closeBtn) closeBtn.addEventListener("click", closeProjectModal);
   }
 
   /* ------------------------------------------------------------------------
@@ -565,6 +743,7 @@
       if (e.key === "Escape") {
         setOpen(false);
         closeBibtexModal();
+        closeProjectModal();
       }
     });
   }
@@ -786,6 +965,8 @@
     initPublicationControls();
     renderProjects();
     renderCvList("education-list", DATA.education);
+    renderSkills();
+    initProjectModal();
     initModal();
     initMobileNav();
     initLiquidNavLens();

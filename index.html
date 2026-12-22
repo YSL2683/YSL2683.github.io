@@ -59,6 +59,7 @@
               <li><a href="#publications">Publications</a></li>
               <li><a href="#projects">Projects</a></li>
               <li><a href="#education">Education</a></li>
+              <li><a href="#skills">Skills</a></li>
             </ul>
           </nav>
 
@@ -93,6 +94,7 @@
       <a href="#publications"><span>Publications</span><span aria-hidden="true">›</span></a>
       <a href="#projects"><span>Projects</span><span aria-hidden="true">›</span></a>
       <a href="#education"><span>Education</span><span aria-hidden="true">›</span></a>
+      <a href="#skills"><span>Skills</span><span aria-hidden="true">›</span></a>
     </nav>
 
     <main id="main-content">
@@ -154,6 +156,19 @@
           <div class="inset-group" id="education-list"></div>
         </div>
       </section>
+
+      <!-- Technical Skills -->
+      <section class="section reveal" id="skills" aria-labelledby="skills-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-eyebrow">Capabilities</p>
+              <h2 class="section-title" id="skills-heading">Technical Skills</h2>
+            </div>
+          </div>
+          <div class="inset-group" id="skills-list"></div>
+        </div>
+      </section>
     </main>
 
     <!-- Footer -->
@@ -184,6 +199,29 @@
         <path d="M12 19V5M6 11l6-6 6 6" />
       </svg>
     </button>
+
+    <!-- Liquid Glass Project Detail Modal -->
+    <div
+      class="modal-backdrop"
+      id="project-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-modal-title"
+      hidden
+    >
+      <div class="modal-dialog project-modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title" id="project-modal-title">Project Details</h3>
+          <button type="button" class="icon-btn" id="project-modal-close" aria-label="Close modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="project-modal-body"></div>
+        <div class="modal-footer" id="project-modal-footer"></div>
+      </div>
+    </div>
 
     <!-- Liquid Glass BibTeX Modal -->
     <div

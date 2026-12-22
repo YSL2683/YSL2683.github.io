@@ -94,6 +94,34 @@ window.SITE_DATA = {
       repoLabel: "GitHub",
       links: [],
     },
+    /* Rich Project Example — copy and fill in when ready:
+    {
+      eyebrow: "Research Project",
+      metric: "2026",
+      title: "Project Title",
+      period: "2026.03 – 2026.08",
+      role: "Lead Developer",
+      media: {
+        type: "image", // "image" (PNG/JPG/GIF) or "video" (MP4)
+        src: "assets/project-demo.gif",
+        alt: "Demo of Project Title",
+        // poster: "assets/project-poster.jpg", // optional for video
+      },
+      description: "Concise 1–2 sentence overview shown on the card.",
+      highlights: [
+        "Key technical contribution or architecture highlight.",
+        "Measured result or milestone.",
+      ],
+      details: "Optional longer explanation displayed inside the detail modal.",
+      tags: ["PyTorch", "ROS 2", "MuJoCo"],
+      featured: false,
+      repoUrl: "https://github.com/YSL2683/repo-name",
+      repoLabel: "GitHub",
+      links: [
+        { label: "Paper", url: "https://arxiv.org/" },
+      ],
+    },
+    */
   ],
 
   education: [
@@ -112,5 +140,16 @@ window.SITE_DATA = {
       logo: "assets/seoultech-logo.png",
       logoAlt: "SeoulTech emblem",
     },
+  ],
+
+  skills: [
+    { category: "Languages", items: ["Python", "C++"] },
+    {
+      category: "AI & Learning",
+      items: ["PyTorch", "Reinforcement Learning", "Imitation Learning"],
+    },
+    { category: "Robotics & Sim", items: ["ROS", "ROS 2", "MuJoCo"] },
+    { category: "Mechanical Design", items: ["CAD", "SolidWorks"] },
+    { category: "Tools & Infra", items: ["Linux", "Git", "Docker"] },
   ],
 };

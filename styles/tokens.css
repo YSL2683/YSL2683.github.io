@@ -82,7 +82,7 @@
 
   /* Regular Liquid Glass (Modals, Drawers, Toasts, Back-to-Top, Avatar Bezel) */
   --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-bg-elevated: rgba(255, 255, 255, 0.68);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.84);
   --glass-bg-pill: rgba(255, 255, 255, 0.62);
   --glass-blur: blur(24px) saturate(180%);
   --glass-blur-heavy: blur(28px) saturate(190%);
@@ -230,7 +230,7 @@
       inset 0 -1px 0.5px rgba(255, 255, 255, 0.06);
 
     --glass-bg: rgba(30, 30, 34, 0.55);
-    --glass-bg-elevated: rgba(30, 30, 34, 0.72);
+    --glass-bg-elevated: rgba(30, 30, 34, 0.84);
     --glass-bg-pill: rgba(36, 36, 40, 0.6);
     --glass-blur: blur(24px) saturate(180%);
     --glass-blur-heavy: blur(28px) saturate(190%);
@@ -328,7 +328,7 @@
     inset 0 -1px 0.5px rgba(255, 255, 255, 0.06);
 
   --glass-bg: rgba(30, 30, 34, 0.55);
-  --glass-bg-elevated: rgba(30, 30, 34, 0.72);
+  --glass-bg-elevated: rgba(30, 30, 34, 0.84);
   --glass-bg-pill: rgba(36, 36, 40, 0.6);
   --glass-blur: blur(24px) saturate(180%);
   --glass-blur-heavy: blur(28px) saturate(190%);

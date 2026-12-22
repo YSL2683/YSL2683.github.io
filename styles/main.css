@@ -507,8 +507,8 @@ main {
   padding: 8px;
   border-radius: var(--radius-md);
   background: var(--glass-bg-elevated);
-  backdrop-filter: var(--glass-blur-heavy);
-  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  backdrop-filter: blur(34px) saturate(200%);
+  -webkit-backdrop-filter: blur(34px) saturate(200%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow-nav),
     inset 0 1px 0.75px var(--glass-highlight-top);
@@ -1319,6 +1319,143 @@ main {
   color: var(--text-primary);
 }
 
+.bento-media {
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-surface-secondary);
+  border: 1px solid var(--hairline);
+}
+
+.bento-media img,
+.bento-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bento-meta {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-highlights {
+  margin: var(--space-3) 0 0;
+  padding-left: 18px;
+  font-size: 0.875rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+}
+
+.bento-highlights li + li {
+  margin-top: 4px;
+}
+
+.bento-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-tint);
+  transition: background-color var(--duration-fast) var(--ease-spring-snappy);
+}
+
+.bento-detail-btn:hover {
+  background: var(--bg-subtle-hover);
+}
+
+.bento-detail-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Technical Skills Grouped Rows */
+.skills-row {
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: center;
+}
+
+.skills-category {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--glass-outer-ring);
+}
+
+/* Project Detail Modal Content */
+.project-modal-dialog {
+  max-width: 680px;
+}
+
+.project-modal-media {
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-surface-secondary);
+  border: 1px solid var(--hairline);
+}
+
+.project-modal-media img,
+.project-modal-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.project-modal-meta {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.project-modal-desc {
+  margin: 0 0 var(--space-3);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.project-modal-highlights {
+  margin: 0 0 var(--space-4);
+  padding-left: 18px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.project-modal-highlights li + li {
+  margin-top: 6px;
+}
+
 .bento-desc {
   margin: var(--space-2) 0 0;
   font-size: 0.9375rem;
@@ -1705,9 +1842,10 @@ main {
     gap: var(--space-1);
   }
 
-  .inset-row {
+  .inset-row,
+  .skills-row {
     grid-template-columns: 1fr;
-    gap: 2px;
+    gap: 8px;
     padding: var(--space-4) var(--space-5);
   }
 
