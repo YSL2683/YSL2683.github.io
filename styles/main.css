@@ -1387,21 +1387,12 @@ main {
   height: 13px;
 }
 
-/* Technical Skills Grouped Rows */
-.skills-row {
-  grid-template-columns: 168px minmax(0, 1fr);
-  align-items: center;
-}
-
-.skills-category {
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.skill-chips {
+/* Technical Skills Flat Chip List */
+.skills-flat {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  padding: var(--space-5) var(--space-6);
 }
 
 .skill-chip {
@@ -1850,10 +1841,13 @@ main {
     gap: var(--space-1);
   }
 
-  .inset-row,
-  .skills-row {
+  .inset-row {
     grid-template-columns: 1fr;
     gap: 8px;
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .skills-flat {
     padding: var(--space-4) var(--space-5);
   }
 

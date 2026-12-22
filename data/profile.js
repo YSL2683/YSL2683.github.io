@@ -143,13 +143,14 @@ window.SITE_DATA = {
   ],
 
   skills: [
-    { category: "Languages", items: ["Python", "C++"] },
-    {
-      category: "AI & Learning",
-      items: ["PyTorch", "Reinforcement Learning", "Imitation Learning"],
-    },
-    { category: "Robotics & Sim", items: ["ROS", "ROS 2", "MuJoCo"] },
-    { category: "Mechanical Design", items: ["CAD", "SolidWorks"] },
-    { category: "Tools & Infra", items: ["Linux", "Git", "Docker"] },
+    "Python",
+    "C++",
+    "PyTorch",
+    "ROS 2",
+    "MuJoCo",
+    "CAD",
+    "SolidWorks",
+    "Git",
+    "Docker",
   ],
 };

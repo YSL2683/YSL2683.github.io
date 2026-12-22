@@ -488,27 +488,16 @@
   }
 
   /* ------------------------------------------------------------------------
-     Technical Skills Grouped List
+     Technical Skills Flat Chip List
      ------------------------------------------------------------------------ */
   function renderSkills() {
     const el = document.getElementById("skills-list");
     if (!el) return;
-    const groups = DATA.skills || [];
-    el.innerHTML = groups
-      .map((group) => {
-        const chips = (group.items || [])
-          .map((item) => `<span class="skill-chip">${escapeHtml(item)}</span>`)
-          .join("");
-        return `
-          <div class="inset-row skills-row">
-            <div class="inset-date skills-category">${escapeHtml(group.category)}</div>
-            <div class="inset-content">
-              <div class="skill-chips">${chips}</div>
-            </div>
-          </div>
-        `;
-      })
+    const skills = DATA.skills || [];
+    const chips = skills
+      .map((item) => `<span class="skill-chip">${escapeHtml(item)}</span>`)
       .join("");
+    el.innerHTML = `<div class="skills-flat">${chips}</div>`;
   }
 
   /* ------------------------------------------------------------------------

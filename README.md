@@ -15,7 +15,7 @@
 - **Publications**: 논문 목록 (`Abstract` 접기/펼치기, `BibTeX` 모달 지원)
 - **Projects**: 프로젝트 카드 (우측 상단 `GitHub ↗` 버튼, 이미지/GIF/MP4 미디어, 기간·역할, 핵심 기여 불릿, 상세 Liquid Glass 모달 지원)
 - **Education**: 학력 (서울과학기술대학교 엠블럼 포함)
-- **Technical Skills**: 카테고리별 기술 스택 그룹 카드
+- **Technical Skills**: 기술 스택 칩 목록 카드
 
 ---
 
@@ -50,10 +50,7 @@ HTML/JS를 수정하지 않고 [`data/profile.js`](data/profile.js)의 `window.S
 
 ### Technical Skills 수정 예시
 ```js
-skills: [
-  { category: "Languages", items: ["Python", "C++"] },
-  { category: "AI & Learning", items: ["PyTorch", "Reinforcement Learning", "Imitation Learning"] },
-]
+skills: ["Python", "C++", "PyTorch", "ROS 2", "MuJoCo", "CAD", "SolidWorks", "Git", "Docker"]
 ```
 
 ---
