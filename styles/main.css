@@ -837,6 +837,8 @@ main {
 .inset-group {
   border-radius: var(--radius-md);
   background: var(--bg-surface);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-card);
   overflow: hidden;
@@ -970,6 +972,8 @@ main {
   border-radius: var(--radius-md);
   padding: var(--space-5);
   background: var(--bg-surface);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-card);
   transition: box-shadow var(--duration-base) var(--ease-spring-spatial),
@@ -1183,6 +1187,8 @@ main {
   text-align: center;
   border-radius: var(--radius-md);
   background: var(--bg-surface);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-card);
   color: var(--text-secondary);
@@ -1205,6 +1211,8 @@ main {
   padding: var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-card);
   transition: box-shadow var(--duration-base) var(--ease-spring-spatial),
@@ -1222,10 +1230,61 @@ main {
 
 .bento-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+}
+
+.bento-repo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  color: var(--text-primary);
+  background: var(--bg-surface-secondary);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-spring-snappy),
+    border-color var(--duration-fast) var(--ease-spring-snappy),
+    color var(--duration-fast) var(--ease-spring-snappy);
+}
+
+.bento-repo-btn:hover {
+  background: var(--bg-subtle-hover);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.bento-repo-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.bento-repo-btn .ext-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-tertiary);
+  transition: transform var(--duration-fast) var(--ease-spring-snappy),
+    color var(--duration-fast) var(--ease-spring-snappy);
+}
+
+.bento-repo-btn .ext-arrow svg {
+  width: 13px;
+  height: 13px;
+}
+
+.bento-repo-btn:hover .ext-arrow {
+  color: var(--text-primary);
+  transform: translate(1.5px, -1.5px);
 }
 
 .bento-eyebrow {

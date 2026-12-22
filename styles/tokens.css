@@ -5,18 +5,19 @@
    ========================================================================== */
 
 :root {
-  /* Content Layer — Light Mode (Apple systemGroupedBackground / secondary) */
-  --bg-canvas: #f2f2f7;
-  --bg-surface: #ffffff;
-  --bg-surface-secondary: #f9f9fb;
+  /* Content Layer — Light Mode (Soft Luminous Pearl) */
+  --bg-canvas: #eef1f7;
+  --bg-surface: rgba(255, 255, 255, 0.72);
+  --bg-surface-secondary: rgba(255, 255, 255, 0.56);
   --bg-subtle: rgba(120, 120, 128, 0.12);
   --bg-subtle-hover: rgba(120, 120, 128, 0.18);
+  --card-blur: blur(18px) saturate(160%);
 
-  /* Subtle ambient wash so top bar shows gentle tonal depth even at scrollY=0 */
-  --orb-1: rgba(96, 175, 255, 0.16);
-  --orb-2: rgba(164, 152, 255, 0.12);
-  --orb-3: rgba(114, 224, 232, 0.11);
-  --orb-opacity: 0.7;
+  /* Ambient luminous wallpaper orbs (glow background) */
+  --orb-1: rgba(96, 175, 255, 0.36);
+  --orb-2: rgba(164, 152, 255, 0.28);
+  --orb-3: rgba(114, 224, 232, 0.26);
+  --orb-opacity: 0.92;
 
   /* High-Contrast Ink (Apple HIG Labels) */
   --text-primary: #000000;
@@ -66,8 +67,8 @@
     inset 0 0 0 0.5px rgba(15, 23, 42, 0.05);
   --scroll-edge-top: linear-gradient(
     180deg,
-    rgba(242, 242, 247, 0.52) 0%,
-    rgba(242, 242, 247, 0) 100%
+    rgba(238, 241, 247, 0.42) 0%,
+    rgba(238, 241, 247, 0) 100%
   );
   --nav-track-bg: rgba(118, 118, 128, 0.09);
   --nav-track-border: rgba(15, 23, 42, 0.07);
@@ -160,16 +161,16 @@
 /* Dark Theme via OS preference when no explicit light override */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg-canvas: #000000;
-    --bg-surface: #1c1c1e;
-    --bg-surface-secondary: #242426;
+    --bg-canvas: #05060a;
+    --bg-surface: rgba(28, 30, 38, 0.64);
+    --bg-surface-secondary: rgba(34, 36, 46, 0.56);
     --bg-subtle: rgba(255, 255, 255, 0.1);
     --bg-subtle-hover: rgba(255, 255, 255, 0.16);
 
-    --orb-1: rgba(34, 118, 255, 0.18);
-    --orb-2: rgba(110, 76, 224, 0.15);
-    --orb-3: rgba(32, 178, 198, 0.12);
-    --orb-opacity: 0.72;
+    --orb-1: rgba(34, 118, 255, 0.32);
+    --orb-2: rgba(110, 76, 224, 0.28);
+    --orb-3: rgba(32, 178, 198, 0.22);
+    --orb-opacity: 0.9;
 
     --text-primary: #ffffff;
     --text-secondary: rgba(235, 235, 245, 0.68);
@@ -215,8 +216,8 @@
       inset 0 -1.5px 2px rgba(255, 255, 255, 0.08);
     --scroll-edge-top: linear-gradient(
       180deg,
-      rgba(0, 0, 0, 0.5) 0%,
-      rgba(0, 0, 0, 0) 100%
+      rgba(5, 6, 10, 0.45) 0%,
+      rgba(5, 6, 10, 0) 100%
     );
     --nav-track-bg: rgba(255, 255, 255, 0.08);
     --nav-track-border: rgba(255, 255, 255, 0.11);
@@ -258,16 +259,16 @@
 
 /* Explicit Dark Theme Override */
 :root[data-theme="dark"] {
-  --bg-canvas: #000000;
-  --bg-surface: #1c1c1e;
-  --bg-surface-secondary: #242426;
+  --bg-canvas: #05060a;
+  --bg-surface: rgba(28, 30, 38, 0.64);
+  --bg-surface-secondary: rgba(34, 36, 46, 0.56);
   --bg-subtle: rgba(255, 255, 255, 0.1);
   --bg-subtle-hover: rgba(255, 255, 255, 0.16);
 
-  --orb-1: rgba(34, 118, 255, 0.18);
-  --orb-2: rgba(110, 76, 224, 0.15);
-  --orb-3: rgba(32, 178, 198, 0.12);
-  --orb-opacity: 0.72;
+  --orb-1: rgba(34, 118, 255, 0.32);
+  --orb-2: rgba(110, 76, 224, 0.28);
+  --orb-3: rgba(32, 178, 198, 0.22);
+  --orb-opacity: 0.9;
 
   --text-primary: #ffffff;
   --text-secondary: rgba(235, 235, 245, 0.68);
@@ -312,8 +313,8 @@
     inset 0 -1.5px 2px rgba(255, 255, 255, 0.08);
   --scroll-edge-top: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.5) 0%,
-    rgba(0, 0, 0, 0) 100%
+    rgba(5, 6, 10, 0.45) 0%,
+    rgba(5, 6, 10, 0) 100%
   );
   --nav-track-bg: rgba(255, 255, 255, 0.08);
   --nav-track-border: rgba(255, 255, 255, 0.11);
@@ -355,6 +356,9 @@
 /* Accessibility Override: Reduce Transparency */
 @media (prefers-reduced-transparency: reduce) {
   :root {
+    --bg-surface: #ffffff;
+    --bg-surface-secondary: #f9f9fb;
+    --card-blur: none;
     --glass-nav-bg: #ffffff;
     --glass-bg: #ffffff;
     --glass-bg-elevated: #ffffff;
@@ -369,6 +373,8 @@
     --orb-opacity: 0;
   }
   :root[data-theme="dark"] {
+    --bg-surface: #1c1c1e;
+    --bg-surface-secondary: #242426;
     --glass-nav-bg: #1c1c1e;
     --glass-bg: #1c1c1e;
     --glass-bg-elevated: #262629;
@@ -378,6 +384,8 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+      --bg-surface: #1c1c1e;
+      --bg-surface-secondary: #242426;
       --glass-nav-bg: #1c1c1e;
       --glass-bg: #1c1c1e;
       --glass-bg-elevated: #262629;

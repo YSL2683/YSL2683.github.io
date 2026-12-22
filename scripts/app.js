@@ -421,12 +421,15 @@
             return `<a class="bento-link" href="${escapeHtml(l.url)}"${ext}><span>${escapeHtml(l.label)}</span>${ICONS.arrowUpRight}</a>`;
           })
           .join("");
+        const repoBtn = proj.repoUrl
+          ? `<a class="bento-repo-btn" href="${escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(proj.title)} GitHub repository (opens in new tab)">${ICONS.github}<span>${escapeHtml(proj.repoLabel || "GitHub")}</span><span class="ext-arrow">${ICONS.arrowUpRight}</span></a>`
+          : "";
         return `
           <article class="bento-card${proj.featured ? " is-featured" : ""}">
             <div>
               <div class="bento-top">
                 <span class="bento-eyebrow">${escapeHtml(proj.eyebrow || "Project")}</span>
-                ${proj.metric ? `<span class="bento-metric">${escapeHtml(proj.metric)}</span>` : ""}
+                ${repoBtn || (proj.metric ? `<span class="bento-metric">${escapeHtml(proj.metric)}</span>` : "")}
               </div>
               <h3 class="bento-title">${escapeHtml(proj.title)}</h3>
               <p class="bento-desc">${escapeHtml(proj.description)}</p>

@@ -87,6 +87,8 @@ window.SITE_DATA = {
         "Participated in an autonomous driving competition, developing perception, path planning, and vehicle control modules for an autonomous platform.",
       tags: ["Autonomous Driving", "Robotics", "Perception", "Control"],
       featured: true,
+      repoUrl: "https://github.com/SEOULTECH-MDS/autocar-erp",
+      repoLabel: "GitHub",
       links: [],
     },
   ],
