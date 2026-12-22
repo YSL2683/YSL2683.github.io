@@ -7,14 +7,14 @@ window.SITE_DATA = {
   meta: {
     siteTitle: "Yunseong Lee — Researcher",
     description:
-      "Personal academic webpage of Yunseong Lee (M.S. Student in Mechanical Design Robot Engineering at SeoulTech).",
+      "Personal academic webpage of Yunseong Lee (Graduate Student in Mechanical Design Robot Engineering at SeoulTech).",
     lastUpdated: "2026.12",
   },
 
   profile: {
     eyebrow: "",
     name: "Yunseong Lee",
-    nameSub: "이윤성 · M.S. Student",
+    nameSub: "이윤성 · Graduate Student",
     affiliation: [
       "Seoul National University of Science and Technology (SeoulTech)",
       "Mechanical Design Robot Engineering",
