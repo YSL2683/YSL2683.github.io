@@ -155,6 +155,7 @@
   /* Media Filters */
   --media-filter: none;
   --diagram-filter: none;
+  --icon-img-filter: brightness(0);
   color-scheme: light;
 }
 
@@ -253,6 +254,7 @@
 
     --media-filter: brightness(0.95) contrast(1.02);
     --diagram-filter: invert(0.91) hue-rotate(180deg) saturate(1.15);
+    --icon-img-filter: none;
     color-scheme: dark;
   }
 }
@@ -350,6 +352,7 @@
 
   --media-filter: brightness(0.95) contrast(1.02);
   --diagram-filter: invert(0.91) hue-rotate(180deg) saturate(1.15);
+  --icon-img-filter: none;
   color-scheme: dark;
 }
 

@@ -31,10 +31,15 @@ window.SITE_DATA = {
       "Mechanical Design",
       "Control Systems",
     ],
-    // Supported icons: scholar, github, orcid, linkedin, cv, mail
+    // Supported icons: scholar, github, orcid, linkedin, cv, mail (or iconImg path)
     links: [
       { label: "GitHub", url: "https://github.com/YSL2683", icon: "github" },
       { label: "LinkedIn", url: "https://www.linkedin.com/in/윤성-이-941438434", icon: "linkedin" },
+      {
+        label: "MoAI Lab",
+        url: "https://moai.seoultech.ac.kr/home",
+        iconImg: "assets/moai-symbol.png",
+      },
     ],
   },
 

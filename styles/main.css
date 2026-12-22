@@ -730,6 +730,14 @@ main {
   flex-shrink: 0;
 }
 
+.pill-btn .pill-icon-img {
+  height: 17px;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: var(--icon-img-filter);
+}
+
 /* Double-Bezel Liquid Glass Hero Portrait */
 .hero-avatar-wrap {
   display: flex;

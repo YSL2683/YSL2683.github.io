@@ -200,7 +200,9 @@
 
     const linkButtons = (p.links || [])
       .map((link) => {
-        const icon = ICONS[link.icon] || ICONS.globe;
+        const icon = link.iconImg
+          ? `<img class="pill-icon-img" src="${escapeHtml(link.iconImg)}" alt="" aria-hidden="true">`
+          : ICONS[link.icon] || ICONS.globe;
         const ext = isExternalUrl(link.url)
           ? ` target="_blank" rel="noopener noreferrer"`
           : "";
