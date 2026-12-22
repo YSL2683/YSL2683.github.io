@@ -44,14 +44,12 @@ window.SITE_DATA = {
   },
 
   news: [
-    /* Example:
     {
-      date: "2026.12",
+      date: "2026.03.01",
       tag: "News",
       tagType: "news",
-      text: `Started M.S. program at <strong>SeoulTech</strong>.`,
+      text: `Joined <a href="https://moai.seoultech.ac.kr/home" target="_blank" rel="noopener noreferrer"><strong>MoAI Lab</strong></a> for the M.S. program.`,
     },
-    */
   ],
 
   highlightAuthors: ["Yunseong Lee", "이윤성"],
