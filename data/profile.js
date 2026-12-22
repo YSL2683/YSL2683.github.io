@@ -12,7 +12,7 @@ window.SITE_DATA = {
   },
 
   profile: {
-    eyebrow: "M.S. Student · SeoulTech",
+    eyebrow: "",
     name: "Yunseong Lee",
     nameSub: "이윤성 · M.S. Student",
     affiliation: [
