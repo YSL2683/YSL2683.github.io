@@ -54,25 +54,27 @@
   --glass-nav-bg: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.34) 0%,
-    rgba(255, 255, 255, 0.12) 52%,
-    rgba(255, 255, 255, 0.22) 100%
+    rgba(255, 255, 255, 0.14) 52%,
+    rgba(255, 255, 255, 0.24) 100%
   );
   --glass-nav-blur: blur(10px) saturate(190%) brightness(1.04);
-  --glass-nav-border: rgba(255, 255, 255, 0.65);
-  --glass-nav-shadow: 0 10px 30px rgba(0, 0, 0, 0.09),
-    0 2px 6px rgba(0, 0, 0, 0.04),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.38),
-    inset 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --glass-nav-border: rgba(15, 23, 42, 0.12);
+  --glass-nav-shadow: 0 12px 32px rgba(15, 23, 42, 0.11),
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.42),
+    inset 0 0 0 0.5px rgba(15, 23, 42, 0.05);
   --scroll-edge-top: linear-gradient(
     180deg,
     rgba(242, 242, 247, 0.52) 0%,
     rgba(242, 242, 247, 0) 100%
   );
-  --nav-pill-bg: rgba(255, 255, 255, 0.24);
+  --nav-track-bg: rgba(118, 118, 128, 0.09);
+  --nav-track-border: rgba(15, 23, 42, 0.07);
+  --nav-pill-bg: rgba(255, 255, 255, 0.34);
 
   /* Clear Translucent Nav Droplet Lens */
-  --lens-bg: rgba(255, 255, 255, 0.42);
+  --lens-bg: rgba(255, 255, 255, 0.56);
   --lens-shadow: 0 3px 10px rgba(0, 0, 0, 0.08),
     inset 0 1px 0.75px rgba(255, 255, 255, 0.92),
     inset 0 -1px 0.5px rgba(0, 0, 0, 0.05);
@@ -206,7 +208,7 @@
       rgba(255, 255, 255, 0.08) 100%
     );
     --glass-nav-blur: blur(12px) saturate(190%) brightness(1.06);
-    --glass-nav-border: rgba(255, 255, 255, 0.22);
+    --glass-nav-border: rgba(255, 255, 255, 0.24);
     --glass-nav-shadow: 0 14px 36px rgba(0, 0, 0, 0.45),
       0 2px 8px rgba(0, 0, 0, 0.24),
       inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
@@ -216,9 +218,11 @@
       rgba(0, 0, 0, 0.5) 0%,
       rgba(0, 0, 0, 0) 100%
     );
-    --nav-pill-bg: rgba(255, 255, 255, 0.1);
+    --nav-track-bg: rgba(255, 255, 255, 0.08);
+    --nav-track-border: rgba(255, 255, 255, 0.11);
+    --nav-pill-bg: rgba(255, 255, 255, 0.11);
 
-    --lens-bg: rgba(255, 255, 255, 0.16);
+    --lens-bg: rgba(255, 255, 255, 0.18);
     --lens-shadow: 0 3px 12px rgba(0, 0, 0, 0.34),
       inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
       inset 0 -1px 0.5px rgba(255, 255, 255, 0.06);
@@ -301,7 +305,7 @@
     rgba(255, 255, 255, 0.08) 100%
   );
   --glass-nav-blur: blur(12px) saturate(190%) brightness(1.06);
-  --glass-nav-border: rgba(255, 255, 255, 0.22);
+  --glass-nav-border: rgba(255, 255, 255, 0.24);
   --glass-nav-shadow: 0 14px 36px rgba(0, 0, 0, 0.45),
     0 2px 8px rgba(0, 0, 0, 0.24),
     inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
@@ -311,9 +315,11 @@
     rgba(0, 0, 0, 0.5) 0%,
     rgba(0, 0, 0, 0) 100%
   );
-  --nav-pill-bg: rgba(255, 255, 255, 0.1);
+  --nav-track-bg: rgba(255, 255, 255, 0.08);
+  --nav-track-border: rgba(255, 255, 255, 0.11);
+  --nav-pill-bg: rgba(255, 255, 255, 0.11);
 
-  --lens-bg: rgba(255, 255, 255, 0.16);
+  --lens-bg: rgba(255, 255, 255, 0.18);
   --lens-shadow: 0 3px 12px rgba(0, 0, 0, 0.34),
     inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
     inset 0 -1px 0.5px rgba(255, 255, 255, 0.06);
@@ -353,6 +359,7 @@
     --glass-bg: #ffffff;
     --glass-bg-elevated: #ffffff;
     --glass-bg-pill: #ffffff;
+    --nav-track-bg: var(--bg-subtle);
     --nav-pill-bg: #f2f2f7;
     --lens-bg: rgba(120, 120, 128, 0.14);
     --glass-nav-blur: none;
