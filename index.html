@@ -14,8 +14,8 @@
       content="Personal academic webpage of Yunseong Lee (M.S. Student in Mechanical Design Robot Engineering at SeoulTech)."
     />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#eef1f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#05060a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 
     <!-- Apply saved theme immediately to avoid flash -->
     <script>
@@ -42,9 +42,12 @@
       <div class="ambient-orb orb-3"></div>
     </div>
 
-    <!-- Floating iOS 26 Liquid Glass Navigation Capsule -->
+    <!-- Subtle Apple HIG Scroll Edge Fade -->
+    <div class="scroll-edge-top" aria-hidden="true"></div>
+
+    <!-- Floating See-Through Liquid Glass Navigation Capsule -->
     <div class="site-header-wrap">
-      <header class="site-header" id="site-header" role="banner">
+      <header class="site-header glass-surface" id="site-header" role="banner">
         <div class="nav-inner">
           <a class="nav-brand" id="nav-brand" href="#about">Yunseong Lee</a>
 
@@ -107,7 +110,7 @@
               <h2 class="section-title" id="news-heading">Recent News</h2>
             </div>
           </div>
-          <div class="inset-group glass-surface" id="news-list"></div>
+          <div class="inset-group" id="news-list"></div>
         </div>
       </section>
 
@@ -148,7 +151,7 @@
               <h2 class="section-title" id="education-heading">Education</h2>
             </div>
           </div>
-          <div class="inset-group glass-surface" id="education-list"></div>
+          <div class="inset-group" id="education-list"></div>
         </div>
       </section>
     </main>

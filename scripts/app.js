@@ -296,7 +296,7 @@
     }
 
     if (all.length === 0) {
-      listEl.innerHTML = `<div class="empty-state glass-surface">Publications coming soon.</div>`;
+      listEl.innerHTML = `<div class="empty-state">Publications coming soon.</div>`;
       return;
     }
 
@@ -331,7 +331,7 @@
         }
 
         return `
-          <article class="pub-card glass-surface" data-tilt="1.4">
+          <article class="pub-card">
             <div class="pub-card-main">
               <div class="pub-thumb">
                 <img src="${escapeHtml(pub.thumbnail || "assets/paper-1.svg")}" alt="${escapeHtml(pub.title)} diagram" loading="lazy">
@@ -422,7 +422,7 @@
           })
           .join("");
         return `
-          <article class="bento-card glass-surface${proj.featured ? " is-featured" : ""}" data-tilt="1.5">
+          <article class="bento-card${proj.featured ? " is-featured" : ""}">
             <div>
               <div class="bento-top">
                 <span class="bento-eyebrow">${escapeHtml(proj.eyebrow || "Project")}</span>

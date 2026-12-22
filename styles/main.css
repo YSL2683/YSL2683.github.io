@@ -281,14 +281,31 @@ button {
 }
 
 /* --------------------------------------------------------------------------
-   Floating iOS 26 Liquid Glass Navigation Capsule
+   Subtle Apple HIG Scroll Edge Fade + Floating See-Through Liquid Glass Nav
    -------------------------------------------------------------------------- */
+.scroll-edge-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 78px;
+  z-index: 90;
+  pointer-events: none;
+  background: var(--scroll-edge-top);
+}
+
 .site-header-wrap {
-  position: sticky;
+  position: fixed;
   top: var(--nav-offset);
+  left: 0;
+  right: 0;
   z-index: 100;
   padding: 0 var(--space-4);
   pointer-events: none;
+}
+
+main {
+  padding-top: calc(var(--nav-height) + var(--nav-offset) + 12px);
 }
 
 .site-header {
@@ -298,23 +315,20 @@ button {
   height: var(--nav-height);
   margin: 0 auto;
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-nav);
-  backdrop-filter: var(--glass-blur-heavy);
-  -webkit-backdrop-filter: var(--glass-blur-heavy);
-  border: 1px solid var(--glass-outer-ring);
-  box-shadow: var(--glass-shadow-nav),
-    inset 0 1.2px 0.75px var(--glass-highlight-top),
-    inset 0 -1px 1px var(--glass-highlight-bottom);
-  transition: transform var(--duration-base) var(--ease-spring-spatial),
-    box-shadow var(--duration-base) var(--ease-spring-spatial),
+  background: var(--glass-nav-bg);
+  backdrop-filter: var(--glass-nav-blur);
+  -webkit-backdrop-filter: var(--glass-nav-blur);
+  border: 1px solid var(--glass-nav-border);
+  box-shadow: var(--glass-nav-shadow);
+  transition: box-shadow var(--duration-base) var(--ease-spring-spatial),
     background-color var(--duration-base) var(--ease-spring-snappy);
 }
 
 .site-header.is-scrolled {
-  box-shadow: 0 18px 48px rgba(15, 26, 52, 0.14),
-    0 4px 12px rgba(15, 26, 52, 0.06),
-    inset 0 1.2px 0.75px var(--glass-highlight-top),
-    inset 0 -1px 1px var(--glass-highlight-bottom);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.12),
+    0 3px 8px rgba(0, 0, 0, 0.05),
+    inset 0 1.5px 1px var(--glass-highlight-top),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.34);
 }
 
 .nav-inner {
@@ -345,15 +359,15 @@ button {
   opacity: 0.72;
 }
 
-/* Elastic Sliding Liquid Lens Nav Links */
+/* Elastic Sliding Liquid Lens Nav Links (Seamless Transparent Track) */
 .nav-track {
   position: relative;
   display: inline-flex;
   align-items: center;
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  background: transparent;
+  box-shadow: none;
 }
 
 .nav-links {
@@ -375,11 +389,11 @@ button {
   border-radius: var(--radius-pill);
   background: var(--lens-bg);
   box-shadow: var(--lens-shadow);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: transform 420ms var(--ease-spring-bounce),
-    width 360ms var(--ease-spring-snappy),
-    opacity 200ms ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 380ms var(--ease-spring-bounce),
+    width 320ms var(--ease-spring-snappy),
+    opacity 180ms ease;
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -445,6 +459,18 @@ button {
   transition: transform var(--duration-fast) var(--ease-spring-bounce),
     background-color var(--duration-fast) var(--ease-spring-snappy),
     box-shadow var(--duration-fast) var(--ease-spring-snappy);
+}
+
+.site-header .icon-btn {
+  background: var(--nav-pill-bg);
+  border-color: var(--glass-outer-ring);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.site-header .icon-btn:hover {
+  background: var(--lens-bg);
+  box-shadow: var(--lens-shadow);
 }
 
 .icon-btn:hover {
@@ -805,10 +831,13 @@ button {
 }
 
 /* --------------------------------------------------------------------------
-   Apple Grouped Liquid Glass Inset Lists
+   Apple Grouped Content-Layer Inset Lists (Opaque per HIG Two-Layer Rule)
    -------------------------------------------------------------------------- */
 .inset-group {
   border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
@@ -939,13 +968,16 @@ button {
 .pub-card {
   border-radius: var(--radius-md);
   padding: var(--space-5);
-  will-change: transform;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--duration-base) var(--ease-spring-spatial),
+    border-color var(--duration-fast) var(--ease-spring-snappy);
 }
 
 .pub-card:hover {
-  box-shadow: var(--glass-shadow-hover),
-    inset 0 1px 0.75px var(--glass-highlight-top),
-    inset 0 -1px 1px var(--glass-highlight-bottom);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--hairline-strong);
 }
 
 .pub-card-main {
@@ -1149,12 +1181,15 @@ button {
   padding: var(--space-8) var(--space-6);
   text-align: center;
   border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
   color: var(--text-secondary);
   font-size: 0.9375rem;
 }
 
 /* --------------------------------------------------------------------------
-   Projects Liquid Glass Bento Grid
+   Projects Content-Layer Bento Grid (Opaque per HIG Two-Layer Rule)
    -------------------------------------------------------------------------- */
 .bento-grid {
   display: grid;
@@ -1168,13 +1203,16 @@ button {
   justify-content: space-between;
   padding: var(--space-6);
   border-radius: var(--radius-lg);
-  will-change: transform;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--duration-base) var(--ease-spring-spatial),
+    border-color var(--duration-fast) var(--ease-spring-snappy);
 }
 
 .bento-card:hover {
-  box-shadow: var(--glass-shadow-hover),
-    inset 0 1px 0.75px var(--glass-highlight-top),
-    inset 0 -1px 1px var(--glass-highlight-bottom);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--hairline-strong);
 }
 
 .bento-card.is-featured {
@@ -1622,6 +1660,7 @@ button {
    Print Stylesheet
    -------------------------------------------------------------------------- */
 @media print {
+  .scroll-edge-top,
   .ambient-canvas,
   .site-header-wrap,
   .mobile-nav,
@@ -1631,6 +1670,10 @@ button {
   .scroll-top-btn,
   .skip-link {
     display: none !important;
+  }
+
+  main {
+    padding-top: 0;
   }
 
   body {

@@ -1,27 +1,20 @@
-# Design System — Apple iOS 26 Liquid Glass
+# Design System — Apple HIG Two-Layer Liquid Glass
 
-This site applies Apple's latest **iOS 26 Liquid Glass** optical design language to a calm, high-contrast academic researcher webpage.
+Aligned with [`dickwu/apple-design-skill`](https://github.com/dickwu/apple-design-skill) (`references/hig/liquid-glass.md` & `assets/apple-style.css`).
 
-## 1. Layered Optical Architecture
+## 1. Strict Two-Layer Hierarchy
 
-1. **Ambient Atmospheric Canvas (`.ambient-canvas`)**: Three slowly drifting, softly blurred luminous orbs (cool pearl / sky-ice in Light Mode; midnight sapphire / slate-indigo in Dark Mode) sit behind content so translucent glass panels visibly refract depth as you scroll.
-2. **Liquid Glass Surface System (`.glass-surface`)**: Semi-translucent panels (`backdrop-filter: blur(26px) saturate(195%)`) with:
-   - Masked **Fresnel specular rim** (`::before`) whose highlight intensifies near the pointer.
-   - Interior **optical caustic glow** (`::after`) tracking cursor position (`--mx`, `--my`).
-   - Dual inset crown/base highlights (`inset 0 1px 0.75px` and `inset 0 -1px 1px`).
-3. **Floating Navigation Capsule (`.site-header`)**: Pill-shaped floating glass bar with an **elastic sliding Liquid Lens** (`.nav-lens`) that glides smoothly to hovered links and settles onto the active scroll-spy section.
-4. **Tinted Blue Liquid Glass CTA**: Primary action (`Copy Email`) uses translucent luminous Apple Blue with specular crown sheen.
+- **Content Layer (Opaque System Surfaces)**: Page ground (`#f2f2f7` light / `#000000` dark) and content cards (`#ffffff` light / `#1c1c1e` dark) stay solid opaque for sharp academic reading legibility and contrast.
+- **Functional Layer (See-Through Liquid Glass)**: Reserved exclusively for floating navigation and transient chrome (top floating navigation capsule `.site-header`, mobile drawer `.mobile-nav`, back-to-top progress pill `.scroll-top-btn`, BibTeX modal `.modal-dialog`, toast `.toast`).
 
-## 2. Interactive Optical Physics (`scripts/app.js`)
+## 2. See-Through Floating Top Bar
 
-- **Pointer Specular Caustic & Rim Tracking**: Live `--mx` / `--my` CSS custom property updates on `.glass-surface` cards and avatar bezel.
-- **Restrained 3D Micro-Tilt**: Subtle optical tilt (±1.4°–3.2°) with damped spring return on pointer leave.
-- **Magnetic Pill Pull**: Primary pills and icon buttons gently respond toward the cursor within a tiny radius.
-- **Tactile Liquid Ripple**: Radial translucent ripple emitted from the exact press coordinate with bouncy spring rebound.
-- **Floating Back-to-Top Glass Pill**: Displays live scroll progress on an SVG ring once scrolled down.
+- Fixed at `top: 14px` with `main` padded cleanly underneath so page headings, portraits, and cards **scroll directly behind the glass capsule**.
+- Translucent vertical specular gradient (`rgba(255,255,255,0.34 → 0.12 → 0.22)` light; `rgba(255,255,255,0.14) → rgba(24,24,28,0.24) → rgba(255,255,255,0.08)` dark) with `backdrop-filter: blur(10–12px) saturate(190%)` so underlying colors and shapes visibly refract through the bar.
+- Seamless transparent `.nav-track` with a clear translucent sliding droplet lens (`.nav-lens`) and subtle scroll-edge fade band (`.scroll-edge-top`).
 
-## 3. Accessibility Overrides
+## 3. Accessibility States
 
-- `@media (prefers-reduced-transparency: reduce)`: switches all Liquid Glass chrome to solid opaque surfaces and hides ambient orbs.
-- `@media (prefers-reduced-motion: reduce)`: disables ambient drift, 3D tilt, ripples, and magnetic transforms.
-- High-contrast ink maintained in both Light (`#111114`) and Dark (`#f5f6fa`) modes.
+- `@media (prefers-reduced-transparency: reduce)`: falls back to solid opaque surfaces and hides scroll-edge fade / ambient wash.
+- `@media (prefers-contrast: more)`: strengthens labels, borders, and glass bar fill opacity.
+- `@media (prefers-reduced-motion: reduce)`: disables ambient orb drift, ripples, and lens morph motion.
