@@ -939,6 +939,14 @@ main {
   min-width: 0;
 }
 
+#education-list .inset-row {
+  align-items: start;
+}
+
+#education-list .inset-date {
+  padding-top: 2px;
+}
+
 .news-tag {
   display: inline-block;
   margin-right: var(--space-2);
