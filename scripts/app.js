@@ -1,14 +1,97 @@
 /* ==========================================================================
    Researcher Page Renderer & iOS 26 Liquid Glass Physics (Zero Dependencies)
-   Reads window.SITE_DATA and drives optical speculars, elastic nav lens,
-   micro-tilt, liquid ripples, magnetic pills, and scroll-progress chrome.
+   Reads window.SITE_DATA (or fresh publish cache), renders dynamic sections,
+   drives optical speculars, elastic nav lens, and lazy-loads Visual Studio.
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const DATA = window.SITE_DATA;
-  if (!DATA) return;
+  const PUBLISH_CACHE_KEY = "researcher-published-cache";
+  const PUBLISH_CACHE_TTL_MS = 4 * 60 * 1000;
+
+  function cloneData(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadInitialData() {
+    let base = window.SITE_DATA ? cloneData(window.SITE_DATA) : {};
+    try {
+      const raw = localStorage.getItem(PUBLISH_CACHE_KEY);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        const age = Date.now() - (cached.timestamp || 0);
+        const cachedRev = Number(cached.data?.meta?.revision || 0);
+        const baseRev = Number(base?.meta?.revision || 0);
+        if (age < PUBLISH_CACHE_TTL_MS && cachedRev > baseRev && cached.data) {
+          base = cached.data;
+        } else if (baseRev >= cachedRev || age >= PUBLISH_CACHE_TTL_MS) {
+          localStorage.removeItem(PUBLISH_CACHE_KEY);
+        }
+      }
+    } catch {
+      /* ignore cache errors */
+    }
+    return base;
+  }
+
+  let DATA = loadInitialData();
+  if (!DATA || !DATA.profile) return;
+
+  const DEFAULT_SECTIONS = [
+    {
+      id: "news",
+      type: "news",
+      eyebrow: "Updates",
+      title: "Recent News",
+      navLabel: "News",
+      visible: true,
+      showInNav: true,
+    },
+    {
+      id: "publications",
+      type: "publications",
+      eyebrow: "Research",
+      title: "Publications",
+      navLabel: "Publications",
+      visible: true,
+      showInNav: true,
+    },
+    {
+      id: "projects",
+      type: "projects",
+      eyebrow: "Selected Work",
+      title: "Projects",
+      navLabel: "Projects",
+      visible: true,
+      showInNav: true,
+    },
+    {
+      id: "education",
+      type: "education",
+      eyebrow: "Curriculum Vitae",
+      title: "Education",
+      skillsTitle: "Technical Skills",
+      showSkills: true,
+      navLabel: "Education",
+      visible: true,
+      showInNav: true,
+    },
+  ];
+
+  function ensureSections(data) {
+    if (!Array.isArray(data.sections) || data.sections.length === 0) {
+      data.sections = cloneData(DEFAULT_SECTIONS);
+    }
+    if (!Array.isArray(data.news)) data.news = [];
+    if (!Array.isArray(data.publications)) data.publications = [];
+    if (!Array.isArray(data.projects)) data.projects = [];
+    if (!Array.isArray(data.education)) data.education = [];
+    if (!Array.isArray(data.skills)) data.skills = [];
+    return data.sections;
+  }
+
+  ensureSections(DATA);
 
   const prefersReducedMotion = () =>
     Boolean(
@@ -86,7 +169,7 @@
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => {
       toast.classList.remove("is-visible");
-    }, 2400);
+    }, 2600);
   }
 
   async function copyToClipboard(text, successMessage) {
@@ -164,7 +247,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Render Sections
+     Render Meta, Navigation & Dynamic Sections
      ------------------------------------------------------------------------ */
   function renderMetaAndChrome() {
     if (DATA.meta && DATA.meta.siteTitle) {
@@ -176,16 +259,51 @@
     }
     const brand = document.getElementById("nav-brand");
     if (brand) {
-      brand.textContent = DATA.profile.name;
+      brand.textContent = DATA.profile.name || "Researcher";
     }
     const footerCopy = document.getElementById("footer-copy");
     if (footerCopy) {
       const year = new Date().getFullYear();
-      footerCopy.textContent = `© ${year} ${DATA.profile.name}. All rights reserved.`;
+      footerCopy.textContent = `© ${year} ${DATA.profile.name || "Researcher"}. All rights reserved.`;
     }
     const footerUpdated = document.getElementById("footer-updated");
     if (footerUpdated && DATA.meta && DATA.meta.lastUpdated) {
       footerUpdated.textContent = `Last updated ${DATA.meta.lastUpdated}`;
+    }
+  }
+
+  function renderNav() {
+    const navList = document.getElementById("nav-links");
+    const mobileNav = document.getElementById("mobile-nav");
+    const sections = ensureSections(DATA);
+    const navSections = sections.filter(
+      (s) => s.visible !== false && s.showInNav !== false
+    );
+
+    const items = [
+      { href: "#about", label: "About", active: true },
+      ...navSections.map((s) => ({
+        href: `#${s.id}`,
+        label: s.navLabel || s.title || s.id,
+        active: false,
+      })),
+    ];
+
+    if (navList) {
+      navList.innerHTML = items
+        .map(
+          (item) =>
+            `<li><a href="${escapeHtml(item.href)}"${item.active ? ' class="is-active"' : ""}>${escapeHtml(item.label)}</a></li>`
+        )
+        .join("");
+    }
+    if (mobileNav) {
+      mobileNav.innerHTML = items
+        .map(
+          (item) =>
+            `<a href="${escapeHtml(item.href)}"><span>${escapeHtml(item.label)}</span><span aria-hidden="true">›</span></a>`
+        )
+        .join("");
     }
   }
 
@@ -195,11 +313,14 @@
     const p = DATA.profile;
 
     const interestItems = (p.interests || [])
-      .map((item) => `<li class="interest-chip">${escapeHtml(item)}</li>`)
+      .map(
+        (item, idx) =>
+          `<li class="interest-chip" data-interest-idx="${idx}">${escapeHtml(item)}</li>`
+      )
       .join("");
 
     const linkButtons = (p.links || [])
-      .map((link) => {
+      .map((link, idx) => {
         const icon = link.iconImg
           ? `<img class="pill-icon-img" src="${escapeHtml(link.iconImg)}" alt="" aria-hidden="true">`
           : ICONS[link.icon] || ICONS.globe;
@@ -207,7 +328,7 @@
           ? ` target="_blank" rel="noopener noreferrer"`
           : "";
         const cls = link.primary ? "pill-btn is-primary" : "pill-btn";
-        return `<a class="${cls}" href="${escapeHtml(link.url)}"${ext}>${icon}<span>${escapeHtml(link.label)}</span></a>`;
+        return `<a class="${cls}" data-link-idx="${idx}" href="${escapeHtml(link.url)}"${ext}>${icon}<span>${escapeHtml(link.label)}</span></a>`;
       })
       .join("");
 
@@ -219,17 +340,19 @@
       ? `<button type="button" class="pill-btn" id="copy-email-btn" data-email="${escapeHtml(p.email)}">${ICONS.mail}<span>Copy Email</span></button>`
       : "";
 
+    const avatarPos = p.avatarPosition || "center 56%";
+
     el.innerHTML = `
       <div class="hero-grid">
         <div class="hero-copy">
-          ${p.eyebrow ? `<p class="hero-eyebrow">${escapeHtml(p.eyebrow)}</p>` : ""}
+          ${p.eyebrow ? `<p class="hero-eyebrow" data-hero-eyebrow>${escapeHtml(p.eyebrow)}</p>` : ""}
           <h1 class="hero-name">
-            ${escapeHtml(p.name)}
+            <span class="hero-name-main">${escapeHtml(p.name)}</span>
             ${p.nameSub ? `<span class="hero-name-sub">${escapeHtml(p.nameSub)}</span>` : ""}
           </h1>
           ${affiliationHtml ? `<p class="hero-affiliation">${affiliationHtml}</p>` : ""}
           ${p.bio ? `<p class="hero-bio">${p.bio}</p>` : ""}
-          ${interestItems ? `<ul class="interest-list" aria-label="Research interests">${interestItems}</ul>` : ""}
+          ${interestItems ? `<ul class="interest-list" aria-label="Research interests">${interestItems}</ul>` : `<ul class="interest-list" aria-label="Research interests"></ul>`}
           <div class="hero-links">
             ${emailBtn}
             ${linkButtons}
@@ -238,10 +361,10 @@
         <div class="hero-avatar-wrap">
           <div class="hero-avatar-frame glass-surface" data-tilt="3.2">
             <div class="hero-avatar-inner">
-              <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.avatarAlt || p.name)}" width="224" height="224">
+              <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.avatarAlt || p.name)}" width="224" height="224" style="object-position: ${escapeHtml(avatarPos)};">
             </div>
           </div>
-          ${p.location ? `<span class="hero-location">${ICONS.pin}<span>${escapeHtml(p.location)}</span></span>` : ""}
+          ${p.location ? `<span class="hero-location">${ICONS.pin}<span class="hero-location-text">${escapeHtml(p.location)}</span></span>` : ""}
         </div>
       </div>
     `;
@@ -249,61 +372,52 @@
     const copyBtn = document.getElementById("copy-email-btn");
     if (copyBtn) {
       copyBtn.addEventListener("click", () => {
+        if (
+          document.documentElement.classList.contains("is-editing") &&
+          !document.documentElement.classList.contains("is-studio-preview")
+        ) {
+          return;
+        }
         copyToClipboard(copyBtn.dataset.email, `Copied ${copyBtn.dataset.email}`);
       });
     }
   }
 
-  function renderNews() {
-    const el = document.getElementById("news-list");
-    if (!el) return;
+  function renderNewsListHtml() {
     const items = DATA.news || [];
     if (items.length === 0) {
-      el.innerHTML = `<div class="inset-empty">No recent updates yet.</div>`;
-      return;
+      return `<div class="inset-empty">No recent updates yet.</div>`;
     }
-    const rows = items.map((item) => {
-      const tagClass =
-        item.tagType === "paper"
-          ? "is-paper"
-          : item.tagType === "award"
-          ? "is-award"
-          : item.tagType === "release"
-          ? "is-release"
-          : "";
-      return `
-        <div class="inset-row">
-          <div class="inset-date">${escapeHtml(item.date)}</div>
-          <div class="inset-content">
-            ${item.tag ? `<span class="news-tag ${tagClass}">${escapeHtml(item.tag)}</span>` : ""}
-            <span>${item.text}</span>
+    return items
+      .map((item, idx) => {
+        const tagClass =
+          item.tagType === "paper"
+            ? "is-paper"
+            : item.tagType === "award"
+            ? "is-award"
+            : item.tagType === "release"
+            ? "is-release"
+            : "";
+        return `
+          <div class="inset-row" data-news-idx="${idx}">
+            <div class="inset-date">${escapeHtml(item.date)}</div>
+            <div class="inset-content">
+              ${item.tag ? `<span class="news-tag ${tagClass}">${escapeHtml(item.tag)}</span>` : ""}
+              <span class="news-text">${item.text}</span>
+            </div>
           </div>
-        </div>
-      `;
-    });
-    el.innerHTML = rows.join("");
+        `;
+      })
+      .join("");
   }
 
-  /* ------------------------------------------------------------------------
-     Publications: List + Abstract Disclosure + BibTeX Modal
-     ------------------------------------------------------------------------ */
-  function renderPublications() {
-    const listEl = document.getElementById("pub-list");
-    const countEl = document.getElementById("pub-count");
-    if (!listEl) return;
-
+  function renderPublicationsListHtml() {
     const all = DATA.publications || [];
-    if (countEl) {
-      countEl.textContent = all.length > 0 ? `${all.length} publications` : "";
-    }
-
     if (all.length === 0) {
-      listEl.innerHTML = `<div class="empty-state">Publications coming soon.</div>`;
-      return;
+      return `<div class="empty-state">Publications coming soon.</div>`;
     }
-
-    listEl.innerHTML = all
-      .map((pub) => {
+    return all
+      .map((pub, idx) => {
         const links = pub.links || {};
         const actionBtns = [];
         if (links.pdf) {
@@ -323,17 +437,17 @@
         }
         if (pub.abstract) {
           actionBtns.push(
-            `<button type="button" class="mini-btn" data-toggle-abstract="${escapeHtml(pub.id)}" aria-expanded="false" aria-controls="abs-${escapeHtml(pub.id)}"><span>Abstract</span>${ICONS.chevron}</button>`
+            `<button type="button" class="mini-btn" data-toggle-abstract="${escapeHtml(pub.id || `pub-${idx}`)}" aria-expanded="false" aria-controls="abs-${escapeHtml(pub.id || `pub-${idx}`)}"><span>Abstract</span>${ICONS.chevron}</button>`
           );
         }
         if (pub.bibtex) {
           actionBtns.push(
-            `<button type="button" class="mini-btn" data-open-bibtex="${escapeHtml(pub.id)}">${ICONS.quote}<span>BibTeX</span></button>`
+            `<button type="button" class="mini-btn" data-open-bibtex="${escapeHtml(pub.id || `pub-${idx}`)}">${ICONS.quote}<span>BibTeX</span></button>`
           );
         }
-
+        const safeId = escapeHtml(pub.id || `pub-${idx}`);
         return `
-          <article class="pub-card">
+          <article class="pub-card" data-pub-idx="${idx}">
             <div class="pub-card-main">
               <div class="pub-thumb">
                 <img src="${escapeHtml(pub.thumbnail || "assets/paper-1.svg")}" alt="${escapeHtml(pub.title)} diagram" loading="lazy">
@@ -353,7 +467,7 @@
             ${
               pub.abstract
                 ? `
-              <div class="pub-abstract" id="abs-${escapeHtml(pub.id)}" hidden>
+              <div class="pub-abstract" id="abs-${safeId}" hidden>
                 <div class="pub-abstract-inner">
                   <div class="pub-abstract-box">
                     <span class="pub-abstract-label">Abstract</span>
@@ -369,44 +483,6 @@
       .join("");
   }
 
-  function initPublicationControls() {
-    const list = document.getElementById("pub-list");
-    if (list) {
-      list.addEventListener("click", (e) => {
-        const absBtn = e.target.closest("[data-toggle-abstract]");
-        if (absBtn) {
-          const id = absBtn.dataset.toggleAbstract;
-          const panel = document.getElementById(`abs-${id}`);
-          if (!panel) return;
-          const isOpen = absBtn.getAttribute("aria-expanded") === "true";
-          absBtn.setAttribute("aria-expanded", String(!isOpen));
-          if (isOpen) {
-            panel.classList.remove("is-open");
-            window.setTimeout(() => {
-              if (!panel.classList.contains("is-open")) panel.hidden = true;
-            }, 320);
-          } else {
-            panel.hidden = false;
-            requestAnimationFrame(() => panel.classList.add("is-open"));
-          }
-          return;
-        }
-
-        const bibBtn = e.target.closest("[data-open-bibtex]");
-        if (bibBtn) {
-          const pub = (DATA.publications || []).find(
-            (item) => item.id === bibBtn.dataset.openBibtex
-          );
-          if (pub) openBibtexModal(pub);
-        }
-      });
-    }
-    renderPublications();
-  }
-
-  /* ------------------------------------------------------------------------
-     Projects Bento Grid (Supports rich media, role, period, highlights, modal)
-     ------------------------------------------------------------------------ */
   function renderProjectMedia(media, title, className) {
     if (!media || !media.src) return "";
     if (media.type === "video") {
@@ -426,11 +502,12 @@
     `;
   }
 
-  function renderProjects() {
-    const el = document.getElementById("projects-grid");
-    if (!el) return;
+  function renderProjectsGridHtml() {
     const projects = DATA.projects || [];
-    el.innerHTML = projects
+    if (projects.length === 0) {
+      return `<div class="empty-state">Projects coming soon.</div>`;
+    }
+    return projects
       .map((proj, index) => {
         const mediaHtml = renderProjectMedia(proj.media, proj.title, "bento-media");
         const metaParts = [];
@@ -467,7 +544,7 @@
           ? `<a class="bento-repo-btn" href="${escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(proj.title)} GitHub repository (opens in new tab)">${ICONS.github}<span>${escapeHtml(proj.repoLabel || "GitHub")}</span><span class="ext-arrow">${ICONS.arrowUpRight}</span></a>`
           : "";
         return `
-          <article class="bento-card${proj.featured ? " is-featured" : ""}">
+          <article class="bento-card${proj.featured ? " is-featured" : ""}" data-project-idx="${index}">
             <div>
               <div class="bento-top">
                 <span class="bento-eyebrow">${escapeHtml(proj.eyebrow || "Project")}</span>
@@ -487,27 +564,13 @@
       .join("");
   }
 
-  /* ------------------------------------------------------------------------
-     Technical Skills Flat Chip List
-     ------------------------------------------------------------------------ */
-  function renderSkills() {
-    const el = document.getElementById("skills-list");
-    if (!el) return;
-    const skills = DATA.skills || [];
-    const chips = skills
-      .map((item) => `<span class="skill-chip">${escapeHtml(item)}</span>`)
-      .join("");
-    el.innerHTML = `<div class="skills-flat">${chips}</div>`;
-  }
-
-  /* ------------------------------------------------------------------------
-     Education Grouped List
-     ------------------------------------------------------------------------ */
-  function renderCvList(containerId, items) {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    el.innerHTML = (items || [])
-      .map((item) => {
+  function renderEducationListHtml() {
+    const items = DATA.education || [];
+    if (items.length === 0) {
+      return `<div class="inset-empty">No education entries yet.</div>`;
+    }
+    return items
+      .map((item, idx) => {
         const textHtml = `
           <div class="edu-text">
             <div class="inset-content-title">${escapeHtml(item.title)}</div>
@@ -517,22 +580,185 @@
         `;
         const contentHtml = item.logo
           ? `<div class="edu-item-main">
-              <div class="edu-logo-badge">
+              <div class="edu-logo-badge" data-edu-logo-idx="${idx}">
                 <img src="${escapeHtml(item.logo)}" alt="${escapeHtml(item.logoAlt || "Institution logo")}" width="42" height="42">
               </div>
               ${textHtml}
             </div>`
           : textHtml;
         return `
-      <div class="inset-row">
-        <div class="inset-date">${escapeHtml(item.period)}</div>
-        <div class="inset-content">
-          ${contentHtml}
-        </div>
-      </div>
-    `;
+          <div class="inset-row" data-edu-idx="${idx}">
+            <div class="inset-date">${escapeHtml(item.period)}</div>
+            <div class="inset-content">${contentHtml}</div>
+          </div>
+        `;
       })
       .join("");
+  }
+
+  function renderSkillsHtml() {
+    const skills = DATA.skills || [];
+    const chips = skills
+      .map(
+        (item, idx) =>
+          `<span class="skill-chip" data-skill-idx="${idx}">${escapeHtml(item)}</span>`
+      )
+      .join("");
+    return `<div class="skills-flat">${chips}</div>`;
+  }
+
+  function renderCustomListHtml(sec) {
+    const items = Array.isArray(sec.items) ? sec.items : [];
+    if (items.length === 0) {
+      return `<div class="inset-empty">No items yet.</div>`;
+    }
+    return items
+      .map(
+        (item, idx) => `
+          <div class="inset-row" data-custom-item-idx="${idx}">
+            <div class="inset-date">${escapeHtml(item.period || "")}</div>
+            <div class="inset-content">
+              <div class="inset-content-title">${escapeHtml(item.title || "")}</div>
+              ${item.sub ? `<div class="inset-content-sub">${escapeHtml(item.sub)}</div>` : ""}
+              ${item.detail ? `<div class="inset-content-detail">${escapeHtml(item.detail)}</div>` : ""}
+            </div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  function renderCustomCardsHtml(sec) {
+    const items = Array.isArray(sec.items) ? sec.items : [];
+    if (items.length === 0) {
+      return `<div class="empty-state">No cards yet.</div>`;
+    }
+    return items
+      .map((item, idx) => {
+        const linkHtml = item.url
+          ? `<div class="bento-footer"><a class="bento-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(item.linkLabel || "Open")}</span>${ICONS.arrowUpRight}</a></div>`
+          : "";
+        return `
+          <article class="bento-card${item.featured ? " is-featured" : ""}" data-custom-card-idx="${idx}">
+            <div>
+              <div class="bento-top">
+                <span class="bento-eyebrow">${escapeHtml(item.eyebrow || "")}</span>
+                ${item.metric ? `<span class="bento-metric">${escapeHtml(item.metric)}</span>` : ""}
+              </div>
+              <h3 class="bento-title">${escapeHtml(item.title || "")}</h3>
+              ${item.description ? `<p class="bento-desc">${escapeHtml(item.description)}</p>` : ""}
+            </div>
+            ${linkHtml}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  function renderSections() {
+    const container = document.getElementById("sections-container");
+    if (!container) return;
+    const isEditing = document.documentElement.classList.contains("is-editing");
+    const sections = ensureSections(DATA);
+
+    container.innerHTML = sections
+      .map((sec) => {
+        if (sec.visible === false && !isEditing) return "";
+        const hiddenClass = sec.visible === false ? " is-section-hidden" : "";
+        const eyebrowHtml = sec.eyebrow
+          ? `<p class="section-eyebrow">${escapeHtml(sec.eyebrow)}</p>`
+          : "";
+        const headingId = `${escapeHtml(sec.id)}-heading`;
+        let metaHtml = "";
+        let bodyHtml = "";
+
+        if (sec.type === "news") {
+          bodyHtml = `<div class="inset-group" id="news-list">${renderNewsListHtml()}</div>`;
+        } else if (sec.type === "publications") {
+          const pubCount = (DATA.publications || []).length;
+          metaHtml = `<span class="section-meta" id="pub-count">${pubCount > 0 ? `${pubCount} publications` : ""}</span>`;
+          bodyHtml = `<div class="pub-list" id="pub-list">${renderPublicationsListHtml()}</div>`;
+        } else if (sec.type === "projects") {
+          bodyHtml = `<div class="bento-grid" id="projects-grid">${renderProjectsGridHtml()}</div>`;
+        } else if (sec.type === "education") {
+          const showSkills = sec.showSkills !== false;
+          const skillsHtml = showSkills || isEditing
+            ? `<div class="edu-skills-block${showSkills ? "" : " is-skills-hidden"}">
+                <h3 class="edu-sub-title" id="skills-heading">${escapeHtml(sec.skillsTitle || "Technical Skills")}</h3>
+                <div class="inset-group" id="skills-list">${renderSkillsHtml()}</div>
+              </div>`
+            : "";
+          bodyHtml = `<div class="inset-group" id="education-list">${renderEducationListHtml()}</div>${skillsHtml}`;
+        } else if (sec.type === "custom-list") {
+          bodyHtml = `<div class="inset-group">${renderCustomListHtml(sec)}</div>`;
+        } else if (sec.type === "custom-cards") {
+          bodyHtml = `<div class="bento-grid">${renderCustomCardsHtml(sec)}</div>`;
+        } else if (sec.type === "custom-text") {
+          bodyHtml = `<div class="inset-group"><div class="custom-text-body">${sec.body || ""}</div></div>`;
+        }
+
+        return `
+          <section class="section reveal is-visible${hiddenClass}" id="${escapeHtml(sec.id)}" data-section-id="${escapeHtml(sec.id)}" data-section-type="${escapeHtml(sec.type)}" aria-labelledby="${headingId}">
+            <div class="container">
+              <div class="section-header">
+                <div>
+                  ${eyebrowHtml}
+                  <h2 class="section-title" id="${headingId}">${escapeHtml(sec.title || "")}</h2>
+                </div>
+                ${metaHtml}
+              </div>
+              ${bodyHtml}
+            </div>
+          </section>
+        `;
+      })
+      .join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     Delegated Section Interactions (Abstract, BibTeX, Project Details)
+     ------------------------------------------------------------------------ */
+  function initDelegatedInteractions() {
+    const container = document.getElementById("sections-container");
+    if (!container) return;
+
+    container.addEventListener("click", (e) => {
+      const absBtn = e.target.closest("[data-toggle-abstract]");
+      if (absBtn) {
+        const id = absBtn.dataset.toggleAbstract;
+        const panel = document.getElementById(`abs-${id}`);
+        if (!panel) return;
+        const isOpen = absBtn.getAttribute("aria-expanded") === "true";
+        absBtn.setAttribute("aria-expanded", String(!isOpen));
+        if (isOpen) {
+          panel.classList.remove("is-open");
+          window.setTimeout(() => {
+            if (!panel.classList.contains("is-open")) panel.hidden = true;
+          }, 320);
+        } else {
+          panel.hidden = false;
+          requestAnimationFrame(() => panel.classList.add("is-open"));
+        }
+        return;
+      }
+
+      const bibBtn = e.target.closest("[data-open-bibtex]");
+      if (bibBtn) {
+        const key = bibBtn.dataset.openBibtex;
+        const pub = (DATA.publications || []).find(
+          (item, i) => (item.id || `pub-${i}`) === key
+        );
+        if (pub) openBibtexModal(pub);
+        return;
+      }
+
+      const projBtn = e.target.closest("[data-open-project]");
+      if (projBtn) {
+        const idx = Number(projBtn.dataset.openProject);
+        const proj = (DATA.projects || [])[idx];
+        if (proj) openProjectModal(proj);
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -625,19 +851,8 @@
   }
 
   function initProjectModal() {
-    const grid = document.getElementById("projects-grid");
     const backdrop = document.getElementById("project-modal");
     const closeBtn = document.getElementById("project-modal-close");
-
-    if (grid) {
-      grid.addEventListener("click", (e) => {
-        const trigger = e.target.closest("[data-open-project]");
-        if (!trigger) return;
-        const idx = Number(trigger.dataset.openProject);
-        const proj = (DATA.projects || [])[idx];
-        if (proj) openProjectModal(proj);
-      });
-    }
     if (backdrop) {
       backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) closeProjectModal();
@@ -739,21 +954,28 @@
 
   /* ------------------------------------------------------------------------
      Interactive iOS 26 Liquid Glass Physics
-     1. Elastic sliding nav lens tracking hover & active section
-     2. Real-time Fresnel specular rim & caustic glow following pointer
-     3. Restrained 3D glass micro-tilt on cards & avatar bezel
-     4. Subtle magnetic pill pull
-     5. Tactile liquid ripple on press
-     6. Floating header elevation + circular scroll-progress back-to-top
      ------------------------------------------------------------------------ */
   let moveNavLensTo = () => {};
+
+  function bindNavLensLinks() {
+    const list = document.getElementById("nav-links");
+    const lens = document.getElementById("nav-lens");
+    if (!list || !lens) return;
+    const links = Array.from(list.querySelectorAll("a"));
+    const getActive = () => list.querySelector("a.is-active") || links[0];
+
+    links.forEach((link) => {
+      link.addEventListener("pointerenter", () => moveNavLensTo(link));
+      link.addEventListener("focus", () => moveNavLensTo(link));
+    });
+    requestAnimationFrame(() => moveNavLensTo(getActive()));
+    window.setTimeout(() => moveNavLensTo(getActive()), 180);
+  }
 
   function initLiquidNavLens() {
     const list = document.getElementById("nav-links");
     const lens = document.getElementById("nav-lens");
     if (!list || !lens) return;
-
-    const links = Array.from(list.querySelectorAll("a"));
 
     moveNavLensTo = (target) => {
       if (!target) return;
@@ -768,59 +990,58 @@
       lens.classList.add("is-ready");
     };
 
-    const getActive = () => list.querySelector("a.is-active") || links[0];
-
-    links.forEach((link) => {
-      link.addEventListener("pointerenter", () => moveNavLensTo(link));
-      link.addEventListener("focus", () => moveNavLensTo(link));
+    list.addEventListener("pointerleave", () => {
+      const active =
+        list.querySelector("a.is-active") || list.querySelector("a");
+      moveNavLensTo(active);
+    });
+    window.addEventListener("resize", () => {
+      const active =
+        list.querySelector("a.is-active") || list.querySelector("a");
+      moveNavLensTo(active);
     });
 
-    list.addEventListener("pointerleave", () => moveNavLensTo(getActive()));
-    window.addEventListener("resize", () => moveNavLensTo(getActive()));
+    bindNavLensLinks();
+  }
 
-    // Measure after initial layout & webfont settle
-    requestAnimationFrame(() => moveNavLensTo(getActive()));
-    window.setTimeout(() => moveNavLensTo(getActive()), 180);
+  function bindGlassSurface(el) {
+    if (!el || el.dataset.glassBound === "1") return;
+    el.dataset.glassBound = "1";
+    const tiltMax = parseFloat(el.dataset.tilt || "0");
+    let rafId = 0;
+
+    el.addEventListener("pointermove", (e) => {
+      if (document.documentElement.classList.contains("is-editing")) return;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        el.style.setProperty("--mx", `${(px * 100).toFixed(2)}%`);
+        el.style.setProperty("--my", `${(py * 100).toFixed(2)}%`);
+        el.style.setProperty("--glow-opacity", "1");
+
+        if (tiltMax > 0) {
+          const rx = (0.5 - py) * tiltMax * 2;
+          const ry = (px - 0.5) * tiltMax * 2;
+          el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+        }
+      });
+    });
+
+    el.addEventListener("pointerleave", () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      el.style.setProperty("--glow-opacity", "0");
+      if (tiltMax > 0) el.style.transform = "";
+    });
   }
 
   function initLiquidGlassInteractions() {
     const reduced = prefersReducedMotion();
     const fine = supportsFinePointer();
 
-    // Pointer specular caustic tracking + micro-tilt on .glass-surface
     if (!reduced && fine) {
-      document.querySelectorAll(".glass-surface").forEach((el) => {
-        const tiltMax = parseFloat(el.dataset.tilt || "0");
-        let rafId = 0;
-
-        el.addEventListener("pointermove", (e) => {
-          if (rafId) cancelAnimationFrame(rafId);
-          rafId = requestAnimationFrame(() => {
-            const rect = el.getBoundingClientRect();
-            const px = (e.clientX - rect.left) / rect.width;
-            const py = (e.clientY - rect.top) / rect.height;
-            el.style.setProperty("--mx", `${(px * 100).toFixed(2)}%`);
-            el.style.setProperty("--my", `${(py * 100).toFixed(2)}%`);
-            el.style.setProperty("--glow-opacity", "1");
-
-            if (tiltMax > 0) {
-              const rx = (0.5 - py) * tiltMax * 2;
-              const ry = (px - 0.5) * tiltMax * 2;
-              el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
-            }
-          });
-        });
-
-        el.addEventListener("pointerleave", () => {
-          if (rafId) cancelAnimationFrame(rafId);
-          el.style.setProperty("--glow-opacity", "0");
-          if (tiltMax > 0) {
-            el.style.transform = "";
-          }
-        });
-      });
-
-      // Subtle magnetic pull on header icon buttons only (hero pills stay stationary)
+      document.querySelectorAll(".glass-surface").forEach(bindGlassSurface);
       document.querySelectorAll(".icon-btn").forEach((btn) => {
         btn.addEventListener("pointermove", (e) => {
           const rect = btn.getBoundingClientRect();
@@ -834,7 +1055,6 @@
       });
     }
 
-    // Tactile liquid ripple on pointerdown
     if (!reduced) {
       document.addEventListener("pointerdown", (e) => {
         const target = e.target.closest(
@@ -859,7 +1079,7 @@
     const header = document.getElementById("site-header");
     const topBtn = document.getElementById("scroll-top-btn");
     const ring = document.getElementById("scroll-ring-fill");
-    const circumference = 2 * Math.PI * 20; // r=20 -> 125.66
+    const circumference = 2 * Math.PI * 20;
 
     const update = () => {
       const y = window.scrollY || document.documentElement.scrollTop;
@@ -867,12 +1087,8 @@
         document.documentElement.scrollHeight - window.innerHeight;
       const progress = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
 
-      if (header) {
-        header.classList.toggle("is-scrolled", y > 24);
-      }
-      if (topBtn) {
-        topBtn.classList.toggle("is-visible", y > 220);
-      }
+      if (header) header.classList.toggle("is-scrolled", y > 24);
+      if (topBtn) topBtn.classList.toggle("is-visible", y > 220);
       if (ring) {
         ring.style.strokeDashoffset = String(
           (circumference * (1 - progress)).toFixed(2)
@@ -897,9 +1113,15 @@
   /* ------------------------------------------------------------------------
      Scroll Reveal & Sticky Navbar Scroll-Spy
      ------------------------------------------------------------------------ */
-  function initObservers() {
+  let spyObserver = null;
+
+  function initObservers(skipRevealAnimation) {
     const reveals = document.querySelectorAll(".reveal");
-    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+    if (
+      skipRevealAnimation ||
+      prefersReducedMotion() ||
+      !("IntersectionObserver" in window)
+    ) {
       reveals.forEach((el) => el.classList.add("is-visible"));
     } else {
       const revealObs = new IntersectionObserver(
@@ -916,6 +1138,11 @@
       reveals.forEach((el) => revealObs.observe(el));
     }
 
+    if (spyObserver) {
+      spyObserver.disconnect();
+      spyObserver = null;
+    }
+
     const navLinks = Array.from(
       document.querySelectorAll(".nav-links a[href^='#']")
     );
@@ -924,7 +1151,7 @@
       .filter(Boolean);
 
     if (sections.length && "IntersectionObserver" in window) {
-      const spy = new IntersectionObserver(
+      spyObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -939,7 +1166,94 @@
         },
         { rootMargin: "-22% 0px -58% 0px", threshold: 0 }
       );
-      sections.forEach((s) => spy.observe(s));
+      sections.forEach((s) => spyObserver.observe(s));
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Full Re-render & Public API for Visual Studio Editor
+     ------------------------------------------------------------------------ */
+  function renderAll(options) {
+    const skipReveal = Boolean(options && options.skipReveal);
+    ensureSections(DATA);
+    renderMetaAndChrome();
+    renderNav();
+    renderHero();
+    renderSections();
+    bindNavLensLinks();
+    if (!prefersReducedMotion() && supportsFinePointer()) {
+      document.querySelectorAll(".glass-surface").forEach(bindGlassSurface);
+    }
+    initObservers(skipReveal);
+  }
+
+  window.SITE_APP = {
+    getData: () => DATA,
+    setData: (next) => {
+      DATA = next;
+      ensureSections(DATA);
+    },
+    getDefaultSections: () => cloneData(DEFAULT_SECTIONS),
+    renderAll,
+    refreshNavLens: () => {
+      const list = document.getElementById("nav-links");
+      if (!list) return;
+      const active =
+        list.querySelector("a.is-active") || list.querySelector("a");
+      moveNavLensTo(active);
+    },
+    showToast,
+    escapeHtml,
+    ICONS,
+    PUBLISH_CACHE_KEY,
+    openStudio: () => loadVisualStudio(),
+  };
+
+  /* ------------------------------------------------------------------------
+     Lazy-Loader for Google Sites–Style Visual Studio Editor
+     ------------------------------------------------------------------------ */
+  let studioLoading = false;
+
+  function loadVisualStudio() {
+    if (window.VISUAL_STUDIO) {
+      window.VISUAL_STUDIO.enter();
+      return;
+    }
+    if (studioLoading) return;
+    studioLoading = true;
+
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "styles/editor.css";
+    document.head.appendChild(css);
+
+    const script = document.createElement("script");
+    script.src = "scripts/editor.js";
+    script.onload = () => {
+      studioLoading = false;
+      if (window.VISUAL_STUDIO) window.VISUAL_STUDIO.enter();
+    };
+    script.onerror = () => {
+      studioLoading = false;
+      showToast("Failed to load visual editor.");
+    };
+    document.body.appendChild(script);
+  }
+
+  function initStudioTriggers() {
+    const btn = document.getElementById("enter-studio-btn");
+    if (btn) btn.addEventListener("click", loadVisualStudio);
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        loadVisualStudio();
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("edit") || window.location.hash === "#edit") {
+      loadVisualStudio();
     }
   }
 
@@ -949,18 +1263,17 @@
   document.addEventListener("DOMContentLoaded", () => {
     renderMetaAndChrome();
     initThemeToggle();
+    renderNav();
     renderHero();
-    renderNews();
-    initPublicationControls();
-    renderProjects();
-    renderCvList("education-list", DATA.education);
-    renderSkills();
+    renderSections();
+    initDelegatedInteractions();
     initProjectModal();
     initModal();
     initMobileNav();
     initLiquidNavLens();
     initLiquidGlassInteractions();
     initScrollChrome();
-    initObservers();
+    initObservers(false);
+    initStudioTriggers();
   });
 })();

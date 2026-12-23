@@ -101,63 +101,8 @@
         <div class="container" id="hero-container"></div>
       </section>
 
-      <!-- Recent News -->
-      <section class="section reveal" id="news" aria-labelledby="news-heading">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <p class="section-eyebrow">Updates</p>
-              <h2 class="section-title" id="news-heading">Recent News</h2>
-            </div>
-          </div>
-          <div class="inset-group" id="news-list"></div>
-        </div>
-      </section>
-
-      <!-- Publications -->
-      <section class="section reveal" id="publications" aria-labelledby="pub-heading">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <p class="section-eyebrow">Research</p>
-              <h2 class="section-title" id="pub-heading">Publications</h2>
-            </div>
-            <span class="section-meta" id="pub-count"></span>
-          </div>
-
-          <div class="pub-list" id="pub-list"></div>
-        </div>
-      </section>
-
-      <!-- Projects -->
-      <section class="section reveal" id="projects" aria-labelledby="projects-heading">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <p class="section-eyebrow">Selected Work</p>
-              <h2 class="section-title" id="projects-heading">Projects</h2>
-            </div>
-          </div>
-          <div class="bento-grid" id="projects-grid"></div>
-        </div>
-      </section>
-
-      <!-- Education -->
-      <section class="section reveal" id="education" aria-labelledby="education-heading">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <p class="section-eyebrow">Curriculum Vitae</p>
-              <h2 class="section-title" id="education-heading">Education</h2>
-            </div>
-          </div>
-          <div class="inset-group" id="education-list"></div>
-          <div class="edu-skills-block">
-            <h3 class="edu-sub-title" id="skills-heading">Technical Skills</h3>
-            <div class="inset-group" id="skills-list"></div>
-          </div>
-        </div>
-      </section>
+      <!-- Dynamic Sections (News, Publications, Projects, Education + Custom Sections) -->
+      <div id="sections-container"></div>
     </main>
 
     <!-- Footer -->
@@ -168,6 +113,15 @@
           <span id="footer-updated"></span>
           <span>·</span>
           <span>Apple iOS Liquid Glass</span>
+          <span>·</span>
+          <button
+            type="button"
+            class="footer-edit-btn"
+            id="enter-studio-btn"
+            title="Edit site visually (Cmd/Ctrl+Shift+E)"
+          >
+            Edit
+          </button>
         </div>
       </div>
     </footer>

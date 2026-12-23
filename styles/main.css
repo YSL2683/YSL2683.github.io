@@ -1542,6 +1542,40 @@ main {
   gap: var(--space-3);
 }
 
+.footer-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: color var(--duration-fast) var(--ease-spring-snappy),
+    background-color var(--duration-fast) var(--ease-spring-snappy),
+    border-color var(--duration-fast) var(--ease-spring-snappy);
+}
+
+.footer-edit-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  border-color: var(--hairline);
+}
+
+.custom-text-body {
+  padding: var(--space-5) var(--space-6);
+  font-size: 0.96875rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.custom-text-body strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 /* --------------------------------------------------------------------------
    Floating Liquid Glass Scroll-to-Top Pill with Progress Ring
    -------------------------------------------------------------------------- */
@@ -1882,6 +1916,7 @@ main {
    Print Stylesheet
    -------------------------------------------------------------------------- */
 @media print {
+  .site-footer .footer-edit-btn,
   .scroll-edge-top,
   .ambient-canvas,
   .site-header-wrap,
