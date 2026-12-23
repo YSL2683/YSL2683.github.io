@@ -28,6 +28,7 @@
   let isPreview = false;
   let isDirty = false;
   let isPublishing = false;
+  let sessionVerified = false;
   let history = [];
   let historyIndex = -1;
   // Map of repo-relative path -> { base64, mimeType, objectUrl }
@@ -553,7 +554,75 @@
     width: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>`,
   };
 
+  function isLocalhost() {
+    const h = window.location.hostname;
+    return h === "127.0.0.1" || h === "localhost";
+  }
+
+  function stripEditParamFromUrl() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("edit") || url.hash === "#edit") {
+      url.searchParams.delete("edit");
+      if (url.hash === "#edit") url.hash = "";
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", url.toString());
+      }
+    }
+  }
+
+  async function verifyWriteAccess(pat, cfg) {
+    const info = await ghRequest(
+      `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`,
+      { method: "GET" },
+      pat
+    );
+    if (!info || !info.permissions || info.permissions.push !== true) {
+      throw new Error(
+        `이 저장소(${cfg.owner}/${cfg.repo})에 대한 쓰기(Contents: Read and write) 권한이 없는 토큰입니다.`
+      );
+    }
+    return info;
+  }
+
+  function lockAndSignOut() {
+    try {
+      localStorage.removeItem(GH_PAT_KEY);
+    } catch {
+      /* ignore */
+    }
+    clearDraft();
+    pendingUploads.clear();
+    sessionVerified = false;
+    isDirty = false;
+    if (window.SITE_DATA) {
+      APP.setData(clone(window.SITE_DATA));
+    }
+    exit();
+    APP.showToast("Signed out and locked Visual Studio");
+  }
+
+  function ensureModalContainer() {
+    if (modalEl) return;
+    modalEl = document.createElement("div");
+    modalEl.className = "studio-modal-backdrop";
+    modalEl.hidden = true;
+    document.body.appendChild(modalEl);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) {
+        closeModal();
+        if (!isActive) stripEditParamFromUrl();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !isActive && modalEl && !modalEl.hidden) {
+        closeModal();
+        stripEditParamFromUrl();
+      }
+    });
+  }
+
   function ensureStudioChrome() {
+    ensureModalContainer();
     if (barEl) return;
 
     barEl = document.createElement("div");
@@ -584,11 +653,6 @@
     popoverEl.className = "studio-popover";
     popoverEl.hidden = true;
     document.body.appendChild(popoverEl);
-
-    modalEl = document.createElement("div");
-    modalEl.className = "studio-modal-backdrop";
-    modalEl.hidden = true;
-    document.body.appendChild(modalEl);
 
     rteEl = document.createElement("div");
     rteEl.className = "studio-rte-bar";
@@ -626,10 +690,6 @@
       .querySelector("#studio-publish-btn")
       .addEventListener("click", publishToGitHub);
     barEl.querySelector("#studio-exit-btn").addEventListener("click", exit);
-
-    modalEl.addEventListener("click", (e) => {
-      if (e.target === modalEl) closeModal();
-    });
 
     rteEl.addEventListener("mousedown", (e) => {
       e.preventDefault();
@@ -770,6 +830,7 @@
         <button type="button" class="studio-menu-item" id="st-download-js"><span>Download data/profile.js</span><span>↓</span></button>
         <button type="button" class="studio-menu-item" id="st-import-js"><span>Import profile.js / JSON</span><span>↑</span></button>
         <button type="button" class="studio-menu-item is-danger" id="st-discard-draft"><span>Discard Local Draft</span><span>↺</span></button>
+        <button type="button" class="studio-menu-item is-danger" id="st-signout-lock"><span>Sign Out & Lock Editor</span><span>🔒</span></button>
       `;
       popoverEl
         .querySelector("#st-download-js")
@@ -801,6 +862,12 @@
           refreshEditableView();
           closePopover();
           APP.showToast("Reverted to live site data");
+        });
+      popoverEl
+        .querySelector("#st-signout-lock")
+        .addEventListener("click", () => {
+          closePopover();
+          lockAndSignOut();
         });
     } else if (name === "sections") {
       renderSectionsPopover();
@@ -1016,7 +1083,7 @@
         <div id="st-gh-status" style="font-size:0.8rem;color:var(--text-secondary);"></div>
       `,
       `
-        ${pat ? `<button type="button" class="studio-btn is-danger" id="st-gh-clear">Clear Token</button>` : ""}
+        ${pat ? `<button type="button" class="studio-btn is-danger" id="st-gh-clear">Clear Token & Lock</button>` : ""}
         <button type="button" class="studio-btn" id="st-gh-test">Test Connection</button>
         <button type="button" class="studio-btn is-primary" id="st-gh-save">${publishAfterSave ? "Save & Publish" : "Save"}</button>
       `
@@ -1026,13 +1093,8 @@
     const clearBtn = modalEl.querySelector("#st-gh-clear");
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
-        try {
-          localStorage.removeItem(GH_PAT_KEY);
-        } catch {
-          /* ignore */
-        }
-        modalEl.querySelector("#st-gh-pat").value = "";
-        statusBox.textContent = "Token removed from this browser.";
+        closeModal();
+        lockAndSignOut();
       });
     }
 
@@ -2316,9 +2378,127 @@
   }
 
   /* ------------------------------------------------------------------------
-     Enter / Exit Visual Studio
+     Owner Authentication Gate (Blocks unauthenticated visitors from editing)
      ------------------------------------------------------------------------ */
-  function enter() {
+  function openOwnerLockModal() {
+    ensureModalContainer();
+    const cfg = getGhConfig();
+    const localBtn = isLocalhost()
+      ? `<button type="button" class="studio-btn" id="st-auth-local">Local Preview (localhost only)</button>`
+      : "";
+
+    openModal(
+      "Owner Authentication",
+      `
+        <div class="studio-help-box">
+          <strong>소유자 전용 편집 모드입니다.</strong>
+          <p style="margin:6px 0 0;">방문자는 편집 화면을 열 수 없으며, <code>${esc(cfg.owner)}/${esc(cfg.repo)}</code> 저장소 쓰기 권한이 있는 GitHub 토큰으로 인증한 소유자만 편집 모드가 열립니다.</p>
+          <ol>
+            <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub Fine-grained Token 생성 페이지</a>에서 <strong>Only select repositories</strong> → <code>${esc(cfg.owner)}/${esc(cfg.repo)}</code> 선택.</li>
+            <li><strong>Repository permissions → Contents</strong>를 <strong>Read and write</strong>로 설정 후 발급.</li>
+            <li>토큰(<code>github_pat_...</code>)은 이 브라우저의 <code>localStorage</code>에만 저장됩니다.</li>
+          </ol>
+        </div>
+        <div class="studio-row-2">
+          <div class="studio-field">
+            <label for="st-auth-owner">Owner</label>
+            <input type="text" id="st-auth-owner" value="${esc(cfg.owner)}" />
+          </div>
+          <div class="studio-field">
+            <label for="st-auth-repo">Repository</label>
+            <input type="text" id="st-auth-repo" value="${esc(cfg.repo)}" />
+          </div>
+        </div>
+        <div class="studio-row-2">
+          <div class="studio-field">
+            <label for="st-auth-branch">Branch</label>
+            <input type="text" id="st-auth-branch" value="${esc(cfg.branch)}" />
+          </div>
+          <div class="studio-field">
+            <label for="st-auth-pat">Personal Access Token</label>
+            <input type="password" id="st-auth-pat" placeholder="github_pat_..." autocomplete="off" />
+          </div>
+        </div>
+        <div id="st-auth-status" style="font-size:0.8rem;color:var(--studio-danger);"></div>
+      `,
+      `
+        ${localBtn}
+        <button type="button" class="studio-btn" id="st-auth-cancel">Cancel</button>
+        <button type="button" class="studio-btn is-primary" id="st-auth-unlock">Unlock Editor</button>
+      `
+    );
+
+    const statusEl = modalEl.querySelector("#st-auth-status");
+    const patInput = modalEl.querySelector("#st-auth-pat");
+    const unlockBtn = modalEl.querySelector("#st-auth-unlock");
+    const cancelBtn = modalEl.querySelector("#st-auth-cancel");
+    const localPreviewBtn = modalEl.querySelector("#st-auth-local");
+    const xBtn = modalEl.querySelector("#st-modal-x");
+
+    const cancelAndStrip = () => {
+      closeModal();
+      stripEditParamFromUrl();
+    };
+    if (cancelBtn) cancelBtn.addEventListener("click", cancelAndStrip);
+    if (xBtn) xBtn.addEventListener("click", cancelAndStrip);
+
+    if (localPreviewBtn) {
+      localPreviewBtn.addEventListener("click", () => {
+        closeModal();
+        unlockStudio();
+      });
+    }
+
+    const attemptUnlock = async () => {
+      const nextCfg = {
+        owner: modalEl.querySelector("#st-auth-owner").value.trim(),
+        repo: modalEl.querySelector("#st-auth-repo").value.trim(),
+        branch: modalEl.querySelector("#st-auth-branch").value.trim() || "main",
+      };
+      const token = patInput.value.trim();
+      if (!token) {
+        statusEl.textContent = "GitHub 토큰을 입력해 주세요.";
+        return;
+      }
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = "Verifying…";
+      statusEl.style.color = "var(--text-secondary)";
+      statusEl.textContent = "저장소 쓰기 권한을 확인하는 중…";
+      try {
+        await verifyWriteAccess(token, nextCfg);
+        try {
+          localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(nextCfg));
+          localStorage.setItem(GH_PAT_KEY, token);
+        } catch {
+          /* ignore */
+        }
+        sessionVerified = true;
+        closeModal();
+        unlockStudio();
+        APP.showToast("Owner authenticated — Visual Studio unlocked");
+      } catch (err) {
+        statusEl.style.color = "var(--studio-danger)";
+        statusEl.textContent = `❌ ${err.message}`;
+      } finally {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = "Unlock Editor";
+      }
+    };
+
+    unlockBtn.addEventListener("click", attemptUnlock);
+    patInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        attemptUnlock();
+      }
+    });
+    window.setTimeout(() => patInput.focus(), 80);
+  }
+
+  /* ------------------------------------------------------------------------
+     Enter / Unlock / Exit Visual Studio
+     ------------------------------------------------------------------------ */
+  function unlockStudio() {
     if (isActive) return;
     isActive = true;
     isPreview = false;
@@ -2328,7 +2508,6 @@
     ensureStudioChrome();
     barEl.hidden = false;
 
-    // Restore local draft if user previously edited without publishing
     try {
       const savedDraft = localStorage.getItem(DRAFT_KEY);
       if (savedDraft) {
@@ -2349,6 +2528,35 @@
     window.setTimeout(() => APP.refreshNavLens(), 200);
   }
 
+  async function enter() {
+    if (isActive) return;
+    ensureModalContainer();
+
+    if (sessionVerified) {
+      unlockStudio();
+      return;
+    }
+
+    const pat = getGhPat();
+    if (pat) {
+      try {
+        await verifyWriteAccess(pat, getGhConfig());
+        sessionVerified = true;
+        unlockStudio();
+        return;
+      } catch {
+        try {
+          localStorage.removeItem(GH_PAT_KEY);
+        } catch {
+          /* ignore */
+        }
+        APP.showToast("저장된 토큰 검증에 실패했습니다. 다시 인증해 주세요.");
+      }
+    }
+
+    openOwnerLockModal();
+  }
+
   function exit() {
     if (!isActive) return;
     isActive = false;
@@ -2360,16 +2568,7 @@
     hideRteBar();
     APP.renderAll({ skipReveal: true });
     window.setTimeout(() => APP.refreshNavLens(), 200);
-
-    // Strip ?edit / #edit from URL
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("edit") || url.hash === "#edit") {
-      url.searchParams.delete("edit");
-      if (url.hash === "#edit") url.hash = "";
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState({}, "", url.toString());
-      }
-    }
+    stripEditParamFromUrl();
   }
 
   window.VISUAL_STUDIO = { enter, exit };

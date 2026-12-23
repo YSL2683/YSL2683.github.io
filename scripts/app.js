@@ -1241,9 +1241,6 @@
   }
 
   function initStudioTriggers() {
-    const btn = document.getElementById("enter-studio-btn");
-    if (btn) btn.addEventListener("click", loadVisualStudio);
-
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "e") {
         e.preventDefault();
