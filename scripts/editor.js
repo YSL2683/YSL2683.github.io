@@ -130,6 +130,15 @@
     return `${y}.${m}`;
   }
 
+  function formatDateTime(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    const hh = String(date.getHours()).padStart(2, "0");
+    const mm = String(date.getMinutes()).padStart(2, "0");
+    return `${y}.${m}.${d} ${hh}:${mm}`;
+  }
+
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
     let binary = "";
@@ -330,7 +339,7 @@
   function downloadProfileJs() {
     const data = clone(APP.getData());
     data.meta = data.meta || {};
-    data.meta.lastUpdated = formatYearMonth(new Date());
+    data.meta.lastUpdated = formatDateTime(new Date());
     const content = serializeProfileJs(data);
     const blob = new Blob([content], { type: "text/javascript;charset=utf-8" });
     const a = document.createElement("a");
@@ -420,7 +429,7 @@
     try {
       const nextData = clone(APP.getData());
       nextData.meta = nextData.meta || {};
-      nextData.meta.lastUpdated = formatYearMonth(new Date());
+      nextData.meta.lastUpdated = formatDateTime(new Date());
       nextData.meta.revision = Date.now();
       const profileJs = serializeProfileJs(nextData);
 

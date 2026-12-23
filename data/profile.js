@@ -7,7 +7,7 @@ window.SITE_DATA = {
   "meta": {
     "siteTitle": "Yunseong Lee — Researcher",
     "description": "Personal academic webpage of Yunseong Lee (Graduate Student in Mechanical Design Robot Engineering at SeoulTech).",
-    "lastUpdated": "2026.12",
+    "lastUpdated": "2026.12.23 11:57",
     "revision": 1797992541663
   },
   "profile": {
